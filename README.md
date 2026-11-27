@@ -36,6 +36,7 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
 
 * **OS:** x86_64 Linux host with Docker installed.
 * **Hardware:** 64 GB+ RAM recommended (or heavy swap) for linking `libchrome.so`, plus ~250 GB free disk space (`chromium/src`, `out/Release`, and `ccache`).
+* **Build Time:** A cold full compile takes roughly 8 hours (tested on an Intel Xeon E5-2687W v2); subsequent incremental builds with `ccache` take minutes.
 
 ## Building from Source
 
@@ -73,7 +74,7 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 
 Gemnium is inspired by [Cromite](https://github.com/uazo/cromite), which provides a great de-Googled baseline on Android, the upstream Cromite patchset felt a bit too aggressive for my daily driver and lacked the freedom to install arbitrary desktop add-ons. This project started from wanting a lighter touch that keeps the full extension ecosystem without the Google baggage.
 
-Coding and debugging this over several days was a hands-on engineering effort rather than vibe-coding, with Google Gemini serving as an invaluable sparring partner for navigating Chromium's Java architecture and tracking down UI hooks.
+Coding, debugging, and spending several days and countless hours compiling on my aging (like fine wine) Intel Xeon E5-2687W v2 was a hands-on engineering effort rather than vibe-coding, with Google Gemini serving as an invaluable sparring partner for navigating Chromium's Java architecture and tracking down UI hooks.
 
 ## Disclaimer
 
