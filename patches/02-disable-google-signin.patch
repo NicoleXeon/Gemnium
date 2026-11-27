@@ -1,0 +1,88 @@
+--- a/components/signin/public/android/java/src/org/chromium/components/signin/NullAccountManagerDelegate.java
++++ b/components/signin/public/android/java/src/org/chromium/components/signin/NullAccountManagerDelegate.java
+@@ -50,27 +50,23 @@
+     @Override
+     public void createAddAccountIntent(
+             @Nullable String prefilledEmail, Callback<@Nullable Intent> callback) {
+-        throw new UnsupportedOperationException(
+-                "NullAccountManagerDelegate does not implement createAddAccountIntent");
++        callback.onResult(null);
+     }
+ 
+     @Override
+     public void updateCredentials(
+             Account account, Activity activity, final @Nullable Callback<Boolean> callback) {
+-        throw new UnsupportedOperationException(
+-                "NullAccountManagerDelegate does not implement updateCredentials");
++        if (callback != null) callback.onResult(false);
+     }
+ 
+     @Override
+     public @Nullable GaiaId getAccountGaiaId(String accountEmail) {
+-        throw new UnsupportedOperationException(
+-                "NullAccountManagerDelegate does not implement getAccountGaiaId");
++        return null;
+     }
+ 
+     @Override
+     public void confirmCredentials(
+             Account account, @Nullable Activity activity, Callback<@Nullable Bundle> callback) {
+-        throw new UnsupportedOperationException(
+-                "NullAccountManagerDelegate does not implement confirmCredentials");
++        callback.onResult(null);
+     }
+ }
+--- a/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java
++++ b/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java
+@@ -248,8 +248,4 @@
+     @Override
+     public boolean isSigninSupported(boolean requireUpdatedPlayServices) {
+-        if (requireUpdatedPlayServices) {
+-            return ExternalAuthUtils.getInstance().canUseGooglePlayServices();
+-        }
+-        return !ExternalAuthUtils.getInstance()
+-                .isGooglePlayServicesMissing(ContextUtils.getApplicationContext());
++        return false;
+     }
+--- a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
+@@ -244,6 +244,7 @@
+     public static boolean checkIfFirstRunIsNecessary(boolean preferLightweightFre, boolean isCct) {
++        if (CommandLine.getInstance() != null) return false;
+         // If FRE is disabled (e.g. in tests), proceed directly to the intent handling.
+         // Retail demo mode suppresses the FRE, except on desktop devices where the signed-in
+         // experience needs to be showcased. Account visibility controls whether sign-in is
+         // actually available on those devices.
+         if (CommandLine.getInstance().hasSwitch(ChromeSwitches.DISABLE_FIRST_RUN_EXPERIENCE)
+--- a/chrome/android/java/src/org/chromium/chrome/browser/identity_disc/IdentityDiscController.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/identity_disc/IdentityDiscController.java
+@@ -218,5 +218,5 @@
+ 
+         mButtonData.setButtonSpec(
+                 buttonSpecWithDrawableAndDescription(mButtonData.getButtonSpec(), profileData));
+-        mButtonData.setCanShow(true);
++        mButtonData.setCanShow(false);
+     }
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
+@@ -255,9 +255,9 @@
+     void updateButtonVisibility(boolean shouldShowOnPage) {
+-        mShouldShowOnPage = shouldShowOnPage;
++        mShouldShowOnPage = false;
+ 
+         // INFLATE_BUTTON is true as long as the button should exist on the current page.
+-        mModel.set(SigninButtonProperties.SHOULD_SHOW_ON_PAGE, mShouldShowOnPage);
++        mModel.set(SigninButtonProperties.SHOULD_SHOW_ON_PAGE, false);
+ 
+         // SHOW_BUTTON depends on both page state and available space.
+-        mModel.set(SigninButtonProperties.IS_VISIBLE, mShouldShowOnPage && mHasSpaceToShow);
++        mModel.set(SigninButtonProperties.IS_VISIBLE, false);
+     }
+--- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java
+@@ -298,4 +298,4 @@
+ 
+     private static boolean shouldShowAllowSignIn(Profile profile) {
+-        return !profile.isChild();
++        return false;
+     }

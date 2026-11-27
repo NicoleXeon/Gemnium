@@ -1,0 +1,19 @@
+# Local secrets and helper scripts
+apikeys.env
+extract-chrome-keys.sh
+
+# Generated build files
+.inner_build.sh
+Dockerfile
+Dockerfile.tmp
+
+# Build trees and caches
+ccache/
+chromium/
+depot_tools/
+
+# Release binaries and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore

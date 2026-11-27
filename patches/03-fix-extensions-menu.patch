@@ -1,0 +1,463 @@
+diff --git a/chrome/android/java/res/values/ids.xml b/chrome/android/java/res/values/ids.xml
+index 368476ee3d..8b47062c2b 100644
+--- a/chrome/android/java/res/values/ids.xml
++++ b/chrome/android/java/res/values/ids.xml
+@@ -230,6 +230,7 @@ found in the LICENSE file.
+     <item type="id" name="downloads_menu_id" />
+     <item type="id" name="duplicate_tab_menu_id" />
+     <item type="id" name="enable_price_tracking_menu_id" />
++    <item type="id" name="extension_action_menu_id" />
+     <item type="id" name="extensions_menu_menu_id" />
+     <item type="id" name="extensions_parent_menu_id" />
+     <item type="id" name="extensions_webstore_menu_id" />
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+index 44e33fe8aa..5d12cf8eb0 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+@@ -4827,11 +4827,37 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+                 RecordUserAction.record("MobileMenuRecentEntry");
+             }
+         } else if (id == R.id.extensions_menu_menu_id) {
++            ToolbarManager toolbarManager = getToolbarManager();
+             ExtensionsToolbarCoordinator coordinator =
+-                    assumeNonNull(getToolbarManager()).getExtensionsToolbarCoordinator();
+-            assumeNonNull(coordinator);
+-            coordinator.showExtensionsMenu();
+-            RecordUserAction.record("MobileMenuExtensionsMenu");
++                    toolbarManager == null ? null : toolbarManager.getExtensionsToolbarCoordinator();
++            if (coordinator != null && coordinator.isToolbarContainerVisible()) {
++                coordinator.showExtensionsMenu();
++                RecordUserAction.record("MobileMenuExtensionsMenu");
++            } else {
++                LoadUrlParams params =
++                        new LoadUrlParams(
++                                UrlConstants.CHROME_EXTENSIONS_URL, PageTransition.AUTO_TOPLEVEL);
++                getTabCreator(/* incognito= */ false)
++                        .createNewTab(
++                                params,
++                                TabLaunchType.FROM_CHROME_UI,
++                                getCurrentTabModel().isIncognito() ? null : currentTab);
++                RecordUserAction.record("MobileMenuManageExtensions");
++            }
++        } else if (id == R.id.extension_action_menu_id) {
++            if (menuItemData != null) {
++                String actionId =
++                        menuItemData.getString(
++                                AppMenuPropertiesDelegateImpl.EXTENSION_ACTION_ID_BUNDLE_KEY);
++                ToolbarManager toolbarManager = getToolbarManager();
++                ExtensionsToolbarCoordinator coordinator =
++                        toolbarManager == null
++                                ? null
++                                : toolbarManager.getExtensionsToolbarCoordinator();
++                if (actionId != null && coordinator != null) {
++                    coordinator.executeExtensionAction(actionId);
++                }
++            }
+         } else if (id == R.id.manage_extensions_menu_id) {
+             LoadUrlParams params =
+                     new LoadUrlParams(
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
+index e9e78b6f79..ccc1c1132e 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
+@@ -8,6 +8,7 @@ import static org.chromium.build.NullUtil.assumeNonNull;
+ 
+ import android.content.Context;
+ import android.content.res.Resources;
++import android.graphics.drawable.BitmapDrawable;
+ import android.graphics.drawable.Drawable;
+ import android.os.Bundle;
+ import android.text.Spannable;
+@@ -68,6 +69,7 @@ import org.chromium.chrome.browser.tabmodel.TabModelSelector;
+ import org.chromium.chrome.browser.tasks.tab_management.GroupWindowChecker;
+ import org.chromium.chrome.browser.tasks.tab_management.TabGroupUiUtils;
+ import org.chromium.chrome.browser.toolbar.ToolbarManager;
++import org.chromium.chrome.browser.toolbar.extensions.ExtensionsToolbarCoordinator;
+ import org.chromium.chrome.browser.translate.TranslateUtils;
+ import org.chromium.chrome.browser.ui.appmenu.AppMenuBookmarkItemProperties;
+ import org.chromium.chrome.browser.ui.appmenu.AppMenuHandler;
+@@ -113,8 +115,10 @@ import org.chromium.url.GURL;
+ import java.lang.annotation.Retention;
+ import java.lang.annotation.RetentionPolicy;
+ import java.util.ArrayList;
++import java.util.HashMap;
+ import java.util.Iterator;
+ import java.util.List;
++import java.util.Map;
+ import java.util.function.BiFunction;
+ 
+ /**
+@@ -132,6 +136,9 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
+     public static final String RECENT_ENTRY_INSTANCE_ID_BUNDLE_KEY = "RecentEntryInstanceId";
+     public static final String RECENT_ENTRY_SESSION_TAG_BUNDLE_KEY = "RecentEntrySessionTag";
+     public static final String RECENT_ENTRY_TAB_ID_BUNDLE_KEY = "RecentEntryTabId";
++    public static final String EXTENSION_ACTION_ID_BUNDLE_KEY = "ExtensionActionId";
++
++    private final Map<PropertyModel, String> mExtensionActionIds = new HashMap<>();
+ 
+     private static @Nullable Boolean sItemBookmarkedForTesting;
+ 
+@@ -608,6 +615,47 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
+                 showIcon);
+     }
+ 
++    protected void addExtensionActionItems(ModelList modelList) {
++        mExtensionActionIds.clear();
++        ExtensionsToolbarCoordinator coordinator =
++                mToolbarManager.getExtensionsToolbarCoordinator();
++        if (coordinator == null) {
++            return;
++        }
++        List<ExtensionsToolbarCoordinator.ExtensionMenuItem> items =
++                coordinator.getExtensionMenuItems();
++        if (items.isEmpty()) {
++            return;
++        }
++        AppMenuItemUtils.maybeAddDividerLine(modelList, R.id.divider_line_id);
++        for (ExtensionsToolbarCoordinator.ExtensionMenuItem extItem : items) {
++            PropertyModel model =
++                    AppMenuItemUtils.buildBaseModelForTextItem(
++                                    getAppMenuItemTheme(),
++                                    R.id.extension_action_menu_id,
++                                    isMenuIconAtStart())
++                            .with(AppMenuItemProperties.TITLE, extItem.title)
++                            .build();
++            model.set(AppMenuItemProperties.TITLE_CONDENSED, extItem.title);
++            model.set(AppMenuItemProperties.ICON_COLOR_RES, 0);
++            if (extItem.icon != null) {
++                model.set(
++                        AppMenuItemProperties.ICON,
++                        new BitmapDrawable(mContext.getResources(), extItem.icon));
++                model.set(AppMenuItemProperties.ICON_NO_TINT, true);
++            } else {
++                Drawable fallbackIcon =
++                        AppCompatResources.getDrawable(mContext, R.drawable.ic_extension_24dp);
++                if (fallbackIcon != null) {
++                    model.set(AppMenuItemProperties.ICON, fallbackIcon);
++                }
++                model.set(AppMenuItemProperties.ICON_NO_TINT, false);
++            }
++            mExtensionActionIds.put(model, extItem.id);
++            modelList.add(AppMenuItemUtils.createStandardListItem(model, /* showIcon= */ true));
++        }
++    }
++
+     private ListItem buildManageExtensionsItem() {
+         assert shouldShowExtensionsItem();
+ 
+@@ -722,6 +770,12 @@ public abstract class AppMenuPropertiesDelegateImpl implements AppMenuProperties
+ 
+     @Override
+     public @Nullable Bundle getBundleForMenuItem(PropertyModel model) {
++        String extensionActionId = mExtensionActionIds.get(model);
++        if (extensionActionId != null) {
++            Bundle bundle = new Bundle();
++            bundle.putString(EXTENSION_ACTION_ID_BUNDLE_KEY, extensionActionId);
++            return bundle;
++        }
+         if (model.containsKey(AppMenuBookmarkItemProperties.BOOKMARK_ID)) {
+             BookmarkId bookmarkId = model.get(AppMenuBookmarkItemProperties.BOOKMARK_ID);
+             assert bookmarkId != null;
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
+index b1da848800..6a763b7d32 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
+@@ -580,6 +580,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
+             AppMenuItemUtils.maybeAddDividerLine(modelList, R.id.divider_line_id);
+             modelList.add(buildDefaultBrowserPromoItem());
+         }
++
++        // Installed extensions
++        addExtensionActionItems(modelList);
+     }
+ 
+     private void populatePageModeMenuWithSubmenus(
+@@ -771,6 +774,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
+             AppMenuItemUtils.maybeAddDividerLine(modelList, R.id.divider_line_id);
+             modelList.add(buildDefaultBrowserPromoItem());
+         }
++
++        // Installed extensions
++        addExtensionActionItems(modelList);
+     }
+ 
+     private Runnable buildUpdateStateChangedObserver() {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+index 4de5939da4..67e362b878 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/toolbar/ToolbarManager.java
+@@ -2830,7 +2830,7 @@ public class ToolbarManager
+                                                         mActivityTabProvider.asObservable(),
+                                                         mTabCreatorManager.getTabCreator(false),
+                                                         getBrowsingModeThemeColorProvider(),
+-                                                        (ToolbarTablet) mToolbarLayout,
++                                                        mToolbarLayout,
+                                                         contextMenuPopulatorFactory,
+                                                         selectionDropdownMenuDelegate,
+                                                         mTabModelSelector,
+diff --git a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml b/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml
+index 9e1f21d5a0..ebd5134307 100644
+--- a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml
++++ b/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml
+@@ -86,4 +86,11 @@ found in the LICENSE file.
+ 
+     </LinearLayout>
+ 
++    <ViewStub
++        android:id="@+id/extensions_toolbar_container_stub"
++        android:inflatedId="@+id/extensions_toolbar_container"
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++
+ </org.chromium.chrome.browser.toolbar.top.ToolbarPhone>
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
+index 348709b581..b42cb8cc44 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListCoordinator.java
+@@ -46,6 +46,7 @@ public class ExtensionActionListCoordinator implements Destroyable {
+ 
+     private final Context mContext;
+     private final ExtensionActionListRecyclerView mContainer;
++    private final ViewGroup mRootView;
+     private final ModelList mModels;
+     private final ExtensionActionListMediator mMediator;
+     private final DragReorderableRecyclerViewAdapter mAdapter;
+@@ -70,6 +71,7 @@ public class ExtensionActionListCoordinator implements Destroyable {
+             Runnable clearOmniboxFocus) {
+         mContext = context;
+         mContainer = container;
++        mRootView = rootView;
+ 
+         mModels = new ModelList();
+         mMediator =
+@@ -263,5 +265,15 @@ public class ExtensionActionListCoordinator implements Destroyable {
+             ViewUtils.requestLayout(
+                     mContainer, "RecyclerViewDelegate.requestLayoutWithViewUtils()");
+         }
++
++        /** Returns whether the RecyclerView container is currently shown on screen. */
++        public boolean isContainerShown() {
++            return mContainer.isShown();
++        }
++
++        /** Returns the fallback anchor view when the toolbar container is hidden. */
++        public View getFallbackAnchorView() {
++            return mRootView;
++        }
+     }
+ }
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
+index da03f2af98..50dc2ccaf5 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionListMediator.java
+@@ -697,6 +697,11 @@ class ExtensionActionListMediator implements Destroyable {
+ 
+         mActionState = new ActionState.PopupPending(actionId, popupContents, inspectWithDevTools);
+ 
++        if (!mRecyclerViewDelegate.isContainerShown()) {
++            mHandler.post(this::showPopupOnAnchor);
++            return;
++        }
++
+         requestActionVisibility(actionId, () -> showPopupOnAnchor());
+     }
+ 
+@@ -712,7 +717,11 @@ class ExtensionActionListMediator implements Destroyable {
+ 
+         ListMenuButton buttonView =
+                 (ListMenuButton) mRecyclerViewDelegate.getButtonViewForId(actionId);
+-        if (buttonView == null) {
++        View anchorView = buttonView;
++        if (anchorView == null && !mRecyclerViewDelegate.isContainerShown()) {
++            anchorView = mRecyclerViewDelegate.getFallbackAnchorView();
++        }
++        if (anchorView == null) {
+             contents.destroy();
+             mActionState = new ActionState.Idle();
+             undoPopout();
+@@ -730,13 +739,15 @@ class ExtensionActionListMediator implements Destroyable {
+         // the "pressed" look while loading the action popup too. For context menu {@link
+         // ListMenuButton} already handles this, but not for popup where we show the window
+         // ourselves.
+-        buttonView.setIsPressed(true);
++        if (buttonView != null) {
++            buttonView.setIsPressed(true);
++        }
+ 
+         ExtensionActionPopup popup =
+                 new ExtensionActionPopup(
+                         activity,
+                         mWindowAndroid,
+-                        buttonView,
++                        anchorView,
+                         actionId,
+                         contents,
+                         mContextMenuPopulatorFactory,
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java
+index 3ba8227806..3089fb2ce3 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java
+@@ -5,6 +5,7 @@
+ package org.chromium.chrome.browser.toolbar.extensions;
+ 
+ import android.content.Context;
++import android.graphics.Bitmap;
+ import android.view.KeyEvent;
+ import android.view.ViewGroup;
+ import android.view.ViewStub;
+@@ -29,6 +30,9 @@ import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelega
+ import org.chromium.ui.base.WindowAndroid;
+ import org.chromium.ui.modaldialog.ModalDialogManager;
+ 
++import java.util.Collections;
++import java.util.List;
++
+ /**
+  * The coordinator of the extension-related toolbar UI.
+  *
+@@ -146,4 +150,30 @@ public interface ExtensionsToolbarCoordinator extends ChromeAndroidTaskFeature,
+ 
+     /** Returns the {@link ToolbarWidthConsumer} for the action list container. */
+     ToolbarWidthConsumer getActionListWidthConsumer();
++
++    /** Lightweight descriptor for rendering an installed extension in the main app menu. */
++    class ExtensionMenuItem {
++        public final String id;
++        public final String title;
++        public final @Nullable Bitmap icon;
++
++        public ExtensionMenuItem(String id, String title, @Nullable Bitmap icon) {
++            this.id = id;
++            this.title = title;
++            this.icon = icon;
++        }
++    }
++
++    /** Returns all installed extension actions for the current tab. */
++    default List<ExtensionMenuItem> getExtensionMenuItems() {
++        return Collections.emptyList();
++    }
++
++    /** Executes an extension action triggered from the main app menu. */
++    default void executeExtensionAction(String actionId) {}
++
++    /** Returns whether the toolbar extensions container is visible (tablet/desktop mode). */
++    default boolean isToolbarContainerVisible() {
++        return true;
++    }
+ }
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
+index 5ab7710131..6108ae6ade 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinatorImpl.java
+@@ -9,6 +9,7 @@ import android.app.Activity;
+ import android.content.ComponentCallbacks;
+ import android.content.Context;
+ import android.content.res.Configuration;
++import android.graphics.Bitmap;
+ import android.graphics.Rect;
+ import android.os.Handler;
+ import android.os.Looper;
+@@ -35,8 +36,10 @@ import org.chromium.chrome.browser.tabmodel.TabModelSelector;
+ import org.chromium.chrome.browser.theme.ThemeColorProvider;
+ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
+ import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTaskFeature.InitInfo;
++import org.chromium.chrome.browser.ui.extensions.ExtensionAction;
+ import org.chromium.chrome.browser.ui.extensions.ExtensionActionsBridge;
+ import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge;
++import org.chromium.chrome.browser.ui.toolbar.InvocationSource;
+ import org.chromium.chrome.browser.user_education.IphCommandBuilder;
+ import org.chromium.chrome.browser.user_education.UserEducationHelper;
+ import org.chromium.components.embedder_support.contextmenu.ContextMenuPopulatorFactory;
+@@ -44,6 +47,7 @@ import org.chromium.components.feature_engagement.FeatureConstants;
+ import org.chromium.components.prefs.PrefChangeRegistrar;
+ import org.chromium.components.prefs.PrefService;
+ import org.chromium.components.user_prefs.UserPrefs;
++import org.chromium.content_public.browser.WebContents;
+ import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
+ import org.chromium.ui.base.ViewUtils;
+ import org.chromium.ui.base.WindowAndroid;
+@@ -53,7 +57,10 @@ import org.chromium.ui.modelutil.PropertyModel;
+ import org.chromium.ui.modelutil.PropertyModelChangeProcessor;
+ import org.chromium.ui.widget.AnchoredPopupWindow.HorizontalOrientation;
+ 
++import java.util.ArrayList;
+ import java.util.Collection;
++import java.util.Collections;
++import java.util.List;
+ 
+ /** The implementation of {@link extensionsToolbarCoordinator}. */
+ @NullMarked
+@@ -109,6 +116,7 @@ public class ExtensionsToolbarCoordinatorImpl
+     private int mLastIconWidthPx;
+     private @Nullable Runnable mOnFeatureRemoved;
+     private boolean mIsWebApp;
++    private boolean mIsToolbarContainerHidden;
+ 
+     @Override
+     public void initializeWithNative(
+@@ -137,6 +145,10 @@ public class ExtensionsToolbarCoordinatorImpl
+ 
+         extensionsToolbarStub.setLayoutResource(R.layout.extensions_toolbar_container);
+         mContainer = (LinearLayout) extensionsToolbarStub.inflate();
++        if (mContainer.getLayoutParams() != null && mContainer.getLayoutParams().width == 0) {
++            mIsToolbarContainerHidden = true;
++            mContainer.setVisibility(View.GONE);
++        }
+ 
+         mExtensionsToolbarBridge = new ExtensionsToolbarBridge(task, profile);
+         mExtensionsToolbarBridge.addObserver(mExtensionsToolbarBridgeObserver);
+@@ -329,6 +341,52 @@ public class ExtensionsToolbarCoordinatorImpl
+                 });
+     }
+ 
++    @Override
++    public boolean isToolbarContainerVisible() {
++        return !mIsToolbarContainerHidden;
++    }
++
++    @Override
++    public List<ExtensionMenuItem> getExtensionMenuItems() {
++        if (mIsDestroyed || mProfile.shutdownStarted()) {
++            return Collections.emptyList();
++        }
++        String[] actionIds = mExtensionsToolbarBridge.getAllActionIds();
++        if (actionIds.length == 0) {
++            return Collections.emptyList();
++        }
++        Tab currentTab = mCurrentTabSupplier != null ? mCurrentTabSupplier.get() : null;
++        WebContents webContents = currentTab != null ? currentTab.getWebContents() : null;
++        List<ExtensionMenuItem> items = new ArrayList<>(actionIds.length);
++        for (String actionId : actionIds) {
++            ExtensionAction action = mExtensionsToolbarBridge.getAction(actionId, webContents);
++            if (action == null) {
++                continue;
++            }
++            String title = action.getName();
++            if (title.isEmpty()) {
++                title = action.getTitle();
++            }
++            Bitmap icon =
++                    ExtensionActionIconUtil.getIcon(
++                            mContainer.getContext(),
++                            mWindowAndroid,
++                            mExtensionsToolbarBridge,
++                            actionId,
++                            webContents);
++            items.add(new ExtensionMenuItem(actionId, title, icon));
++        }
++        return items;
++    }
++
++    @Override
++    public void executeExtensionAction(String actionId) {
++        if (mIsDestroyed || mProfile.shutdownStarted()) {
++            return;
++        }
++        mExtensionActionListCoordinator.executeUserAction(actionId, InvocationSource.MENU_ENTRY);
++    }
++
+     private void showIphInternal() {
+         if (mProfile.shutdownStarted()) return;
+ 
