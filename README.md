@@ -70,6 +70,12 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 2. Tap **Add App** and paste this repository's GitHub URL.
 3. Obtainium will poll GitHub Releases, verify the signing certificate, and notify or install updates cleanly without adding updater bloat to the browser.
 
+## Roadmap / TODO
+
+* **Custom Release Key Signing (`v160`):** Switch from Chromium's public debug keystore to a dedicated release signing key via GN (`android_keystore_*`), with an optional read-only keystore mount in `build_gemnium.sh` so anyone cloning the repo can still build cleanly. *(Note: moving from `v159` to `v160` will require a one-time uninstall/reinstall due to the signature change.)*
+* **Residual Network Endpoint Audit:** Stub out remaining upstream Google network endpoints (component updater, Safe Browsing, and connectivity checks) to maintain zero unsolicited background traffic and prepare for **IzzyOnDroid** repository inclusion.
+* **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
+
 ## Credits & Acknowledgements
 
 Gemnium is inspired by [Cromite](https://github.com/uazo/cromite), which provides a great de-Googled baseline on Android, the upstream Cromite patchset felt a bit too aggressive for my daily driver and lacked the freedom to install arbitrary desktop add-ons. This project started from wanting a lighter touch that keeps the full extension ecosystem without the Google baggage.
