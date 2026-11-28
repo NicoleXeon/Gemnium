@@ -116,6 +116,15 @@ if [ -f "$WORKDIR/apikeys.env" ]; then
   set +a
 fi
 
+ANDROID_KEYSTORE_PATH=""
+ANDROID_KEYSTORE_NAME=""
+ANDROID_KEYSTORE_PASSWORD=""
+if [ -f "$WORKDIR/signing.env" ]; then
+  set -a
+  source "$WORKDIR/signing.env"
+  set +a
+fi
+
 # Isolated ccache configuration
 export CCACHE_DIR="$WORKDIR/ccache"
 export CCACHE_BASEDIR="$WORKDIR/chromium/src"
@@ -206,7 +215,7 @@ BRANDING_REV="gemnium-strings-v1"
 if [ "${#PATCH_FILES[@]}" -eq 0 ] && [ "${#ICON_FILES[@]}" -eq 0 ]; then
   DESIRED_PATCH_HASH="$BRANDING_REV"
 else
-  DESIRED_PATCH_HASH="$( (printf '\%s\n' "$BRANDING_REV"; sha256sum "${PATCH_FILES[@]}" "${ICON_FILES[@]}") | sha256sum | awk '{print $1}' )"
+  DESIRED_PATCH_HASH="$( (printf '%s\n' "$BRANDING_REV"; sha256sum "${PATCH_FILES[@]}" "${ICON_FILES[@]}") | sha256sum | awk '{print $1}' )"
 fi
 
 APPLIED_PATCH_HASH=""
@@ -215,7 +224,7 @@ if [ -f "$WORKDIR/chromium/.applied_patches_hash" ]; then
 fi
 
 if [ "$DESIRED_PATCH_HASH" != "$APPLIED_PATCH_HASH" ]; then
-  echo "==> Resetting source tree to $CHROMIUM_TAG and applying${#PATCH_FILES[@]} patch(es)..."
+  echo "==> Resetting source tree to $CHROMIUM_TAG and applying ${#PATCH_FILES[@]} patch(es)..."
   git reset --hard "refs/tags/${CHROMIUM_TAG}"
   git clean -fd -e out/
   for p in "${PATCH_FILES[@]}"; do
@@ -316,6 +325,14 @@ google_api_key = "${GOOGLE_API_KEY}"
 google_default_client_id = "${GOOGLE_DEFAULT_CLIENT_ID}"
 google_default_client_secret = "${GOOGLE_DEFAULT_CLIENT_SECRET}"
 GNARGS
+
+if [ -n "$ANDROID_KEYSTORE_PATH" ] && [ -n "$ANDROID_KEYSTORE_NAME" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+  cat << SIGNARGS >> "$WORKDIR/chromium/src/out/Release/args.gn.tmp"
+android_keystore_path = "${ANDROID_KEYSTORE_PATH}"
+android_keystore_name = "${ANDROID_KEYSTORE_NAME}"
+android_keystore_password = "${ANDROID_KEYSTORE_PASSWORD}"
+SIGNARGS
+fi
 
 if [ ! -f "$WORKDIR/chromium/src/out/Release/args.gn" ] || \
    ! cmp -s "$WORKDIR/chromium/src/out/Release/args.gn.tmp" "$WORKDIR/chromium/src/out/Release/args.gn"; then
