@@ -6,14 +6,13 @@ extract-chrome-keys.sh
 .inner_build.sh
 Dockerfile
 Dockerfile.tmp
-
 # Build trees and caches
 ccache/
 chromium/
 depot_tools/
-
 # Release binaries and signing keys
 *.apk
 *.aab
 *.jks
 *.keystore
+signing.env
