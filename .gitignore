@@ -10,6 +10,7 @@ Dockerfile.tmp
 ccache/
 chromium/
 depot_tools/
+releases/
 # Release binaries and signing keys
 *.apk
 *.aab

@@ -2,13 +2,14 @@
 set -euo pipefail
 
 CHROMIUM_TAG="159.0.8154.33"
+GEMNIUM_REVISION="-r3"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
 CONTAINER_NAME="gemnium-builder"
 CONTAINER_USER="builder"
 
 cd "$WORKDIR"
-mkdir -p "$WORKDIR/patches" "$WORKDIR/ccache"
+mkdir -p "$WORKDIR/patches" "$WORKDIR/ccache" "$WORKDIR/releases"
 
 # 0. Mount dedicated ccache volume if configured in /etc/fstab
 if [ -f /etc/fstab ] && grep -qs "$WORKDIR/ccache" /etc/fstab && ! mountpoint -q "$WORKDIR/ccache"; then
@@ -103,6 +104,7 @@ set -euo pipefail
 
 CHROMIUM_TAG="$1"
 WORKDIR="$2"
+GEMNIUM_REVISION="${3:-}"
 CHROMIUM_REPO="https://chromium.googlesource.com/chromium/src.git"
 
 cd "$WORKDIR"
@@ -213,9 +215,9 @@ shopt -u nullglob
 
 BRANDING_REV="gemnium-strings-v1"
 if [ "${#PATCH_FILES[@]}" -eq 0 ] && [ "${#ICON_FILES[@]}" -eq 0 ]; then
-  DESIRED_PATCH_HASH="$BRANDING_REV"
+  DESIRED_PATCH_HASH="$(printf '%s\n%s\n' "$BRANDING_REV" "$GEMNIUM_REVISION" | sha256sum | awk '{print $1}')"
 else
-  DESIRED_PATCH_HASH="$( (printf '%s\n' "$BRANDING_REV"; sha256sum "${PATCH_FILES[@]}" "${ICON_FILES[@]}") | sha256sum | awk '{print $1}' )"
+  DESIRED_PATCH_HASH="$( (printf '%s\n%s\n' "$BRANDING_REV" "$GEMNIUM_REVISION"; sha256sum "${PATCH_FILES[@]}" "${ICON_FILES[@]}") | sha256sum | awk '{print $1}' )"
 fi
 
 APPLIED_PATCH_HASH=""
@@ -231,6 +233,21 @@ if [ "$DESIRED_PATCH_HASH" != "$APPLIED_PATCH_HASH" ]; then
     echo "    -> Applying $(basename "$p")"
     git apply --whitespace=nowarn "$p"
   done
+
+  ABOUT_JAVA="$WORKDIR/chromium/src/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java"
+  if [ -f "$ABOUT_JAVA" ] && grep -q 'GEMNIUM_REVISION = ""' "$ABOUT_JAVA"; then
+    python3 - "$ABOUT_JAVA" "$GEMNIUM_REVISION" << 'REVEOF'
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+rev = sys.argv[2]
+escaped = rev.replace("\\", "\\\\").replace('"', '\\"')
+text = path.read_text(encoding="utf-8")
+path.write_text(text.replace('GEMNIUM_REVISION = "";', f'GEMNIUM_REVISION = "{escaped}";', 1), encoding="utf-8")
+REVEOF
+    echo "    -> Set About Gemnium version suffix to '${GEMNIUM_REVISION}'"
+  fi
 
   if [ -d "$WORKDIR/icons/android_res" ]; then
     echo "==> Overlaying Gemnium adaptive launcher icons..."
@@ -346,12 +363,33 @@ else
   fi
 fi
 
-echo "==> Building chrome_public_apk..."
+echo "==> Building chrome_public_apk (${CHROMIUM_TAG}${GEMNIUM_REVISION})..."
 autoninja -C out/Release chrome_public_apk
 
-echo "==> Build finished. ccache stats:"
+# 6. Export named release APK & SHA-256 checksum
+APK_SRC="$WORKDIR/chromium/src/out/Release/apks/ChromePublic.apk"
+APK_NAME="Gemnium-${CHROMIUM_TAG}${GEMNIUM_REVISION}-arm64-v8a.apk"
+RELEASE_DIR="$WORKDIR/releases"
+
+if [ ! -f "$APK_SRC" ]; then
+  echo "ERROR: Expected built APK not found at $APK_SRC" >&2
+  exit 1
+fi
+
+mkdir -p "$RELEASE_DIR"
+cp -f "$APK_SRC" "$RELEASE_DIR/$APK_NAME"
+(
+  cd "$RELEASE_DIR"
+  sha256sum "$APK_NAME" > "${APK_NAME}.sha256"
+)
+
+echo "==> Packaged release artifact:"
+echo "    $RELEASE_DIR/$APK_NAME"
+cat "$RELEASE_DIR/${APK_NAME}.sha256"
+
+echo "==> Build finished (${CHROMIUM_TAG}${GEMNIUM_REVISION}). ccache stats:"
 ccache -s
 INNER
 
 chmod +x "$WORKDIR/build_gemnium.sh" "$WORKDIR/.inner_build.sh"
-docker exec -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR"
+docker exec -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR" "$GEMNIUM_REVISION"

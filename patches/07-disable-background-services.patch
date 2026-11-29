@@ -1,0 +1,178 @@
+diff --git a/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc b/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
+index e2e06ca2de..ee1830e8ab 100644
+--- a/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
++++ b/chrome/browser/preloading/prefetch/prefetch_service/chrome_prefetch_service_delegate.cc
+@@ -40,7 +40,7 @@ std::string ChromePrefetchServiceDelegate::GetAcceptLanguageHeader() {
+ }
+ 
+ GURL ChromePrefetchServiceDelegate::GetDefaultPrefetchProxyHost() {
+-  return GURL("https://tunnel.googlezip.net/");
++  return GURL();
+ }
+ 
+ std::string ChromePrefetchServiceDelegate::GetAPIKey() {
+@@ -48,11 +48,11 @@ std::string ChromePrefetchServiceDelegate::GetAPIKey() {
+ }
+ 
+ GURL ChromePrefetchServiceDelegate::GetDefaultDNSCanaryCheckURL() {
+-  return GURL("http://dns-tunnel-check.googlezip.net/connect");
++  return GURL();
+ }
+ 
+ GURL ChromePrefetchServiceDelegate::GetDefaultTLSCanaryCheckURL() {
+-  return GURL("http://tls-tunnel-check.googlezip.net/connect");
++  return GURL();
+ }
+ 
+ void ChromePrefetchServiceDelegate::ReportOriginRetryAfter(
+@@ -100,16 +100,12 @@ bool ChromePrefetchServiceDelegate::IsBatterySaverEnabled() {
+ }
+ 
+ bool ChromePrefetchServiceDelegate::IsExtendedPreloadingEnabled() {
+-  return prefetch::GetPreloadPagesState(*profile_->GetPrefs()) ==
+-         prefetch::PreloadPagesState::kExtendedPreloading;
++  return false;
+ }
+ 
+ bool ChromePrefetchServiceDelegate::IsDomainInPrefetchAllowList(
+     const GURL& referring_url) {
+-  return IsGoogleDomainUrl(referring_url, google_util::ALLOW_SUBDOMAIN,
+-                           google_util::ALLOW_NON_STANDARD_PORTS) ||
+-         IsYoutubeDomainUrl(referring_url, google_util::ALLOW_SUBDOMAIN,
+-                            google_util::ALLOW_NON_STANDARD_PORTS);
++  return false;
+ }
+ 
+ bool ChromePrefetchServiceDelegate::IsContaminationExempt(
+diff --git a/chrome/browser/ui/safety_hub/safety_hub_service.cc b/chrome/browser/ui/safety_hub/safety_hub_service.cc
+index 0822b5fbfd..9af0e64655 100644
+--- a/chrome/browser/ui/safety_hub/safety_hub_service.cc
++++ b/chrome/browser/ui/safety_hub/safety_hub_service.cc
+@@ -24,10 +24,6 @@ void SafetyHubService::StopTimer() {
+ 
+ void SafetyHubService::StartRepeatedUpdates() {
+   CHECK_CURRENTLY_ON(content::BrowserThread::UI, base::NotFatalUntil::M162);
+-  UpdateAsync();
+-  update_timer_.Start(FROM_HERE, GetRepeatedUpdateInterval(),
+-                      base::BindRepeating(&SafetyHubService::UpdateAsync,
+-                                          base::Unretained(this)));
+ }
+ 
+ void SafetyHubService::UpdateAsync() {
+diff --git a/components/component_updater/component_updater_service.cc b/components/component_updater/component_updater_service.cc
+index cfc5df6faf..aaaefcaeb3 100644
+--- a/components/component_updater/component_updater_service.cc
++++ b/components/component_updater/component_updater_service.cc
+@@ -179,22 +179,6 @@ base::Version CrxUpdateService::GetMaxPreviousProductVersion(
+ 
+ void CrxUpdateService::Start() {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+-  if (update_checks_disabled_) {
+-    VLOG(1) << "CrxUpdateService update checks are disabled";
+-    return;
+-  }
+-  VLOG(1) << "CrxUpdateService starting up. "
+-          << "First update attempt will take place in "
+-          << config_->InitialDelay() << " seconds. "
+-          << "Next update attempt will take place in "
+-          << config_->NextCheckDelay() << " seconds. ";
+-
+-  scheduler_->Schedule(
+-      config_->InitialDelay(), config_->NextCheckDelay(),
+-      base::BindRepeating(
+-          base::IgnoreResult(&CrxUpdateService::CheckForUpdates),
+-          weak_ptr_factory_.GetWeakPtr()),
+-      base::DoNothing());
+ }
+ 
+ // Stops the update loop. In flight operations will be completed.
+diff --git a/components/network_time/network_time_tracker.cc b/components/network_time/network_time_tracker.cc
+index f3db3a0334..aa8cbd514e 100644
+--- a/components/network_time/network_time_tracker.cc
++++ b/components/network_time/network_time_tracker.cc
+@@ -309,7 +309,7 @@ NetworkTimeTracker::NetworkTimeObserver::~NetworkTimeObserver() {
+ // static
+ void NetworkTimeTracker::RegisterPrefs(PrefRegistrySimple* registry) {
+   registry->RegisterDictionaryPref(prefs::kNetworkTimeMapping);
+-  registry->RegisterBooleanPref(prefs::kNetworkTimeQueriesEnabled, true);
++  registry->RegisterBooleanPref(prefs::kNetworkTimeQueriesEnabled, false);
+ }
+ 
+ NetworkTimeTracker::NetworkTimeTracker(
+diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
+index 30290f0ade..b3f60fbffb 100644
+--- a/components/password_manager/core/browser/password_manager.cc
++++ b/components/password_manager/core/browser/password_manager.cc
+@@ -583,7 +583,7 @@ void PasswordManager::RegisterProfilePrefs(
+   registry->RegisterListPref(prefs::kPasswordHashDataList,
+                              PrefRegistry::NO_REGISTRATION_FLAGS);
+   registry->RegisterBooleanPref(
+-      prefs::kPasswordLeakDetectionEnabled, true,
++      prefs::kPasswordLeakDetectionEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(
+       prefs::kPasswordDismissCompromisedAlertEnabled, true,
+diff --git a/components/safe_browsing/android/java/src/org/chromium/components/safe_browsing/SafeBrowsingApiBridge.java b/components/safe_browsing/android/java/src/org/chromium/components/safe_browsing/SafeBrowsingApiBridge.java
+index f72c8001ac..dbd27a96a3 100644
+--- a/components/safe_browsing/android/java/src/org/chromium/components/safe_browsing/SafeBrowsingApiBridge.java
++++ b/components/safe_browsing/android/java/src/org/chromium/components/safe_browsing/SafeBrowsingApiBridge.java
+@@ -68,6 +68,7 @@ public final class SafeBrowsingApiBridge {
+      * @param handler An instance that has not been initialized.
+      */
+     public static void setSafetyNetApiHandler(SafetyNetApiHandler handler) {
++        if (true) return;
+         synchronized (sSafetyNetApiHandlerLock) {
+             assert sSafetyNetApiHandler == null;
+             sSafetyNetApiHandler = handler;
+@@ -80,6 +81,7 @@ public final class SafeBrowsingApiBridge {
+      * @param handler The handler that is injected when the process starts.
+      */
+     public static void setSafeBrowsingApiHandler(SafeBrowsingApiHandler handler) {
++        if (true) return;
+         synchronized (sSafeBrowsingApiHandlerLock) {
+             assert sSafeBrowsingApiHandler == null;
+             sSafeBrowsingApiHandler = handler;
+diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+index 71ef1f8222..315cfec8b4 100644
+--- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
++++ b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+@@ -362,7 +362,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterTimePref(
+       prefs::kSafeBrowsingEsbProtegoPingWithoutTokenLastLogTime, base::Time());
+   registry->RegisterBooleanPref(
+-      prefs::kSafeBrowsingEnabled, true,
++      prefs::kSafeBrowsingEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   if (base::FeatureList::IsEnabled(kEsbAsASyncedSetting)) {
+     registry->RegisterBooleanPref(
+@@ -448,7 +448,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+       prefs::kExtensionTelemetrySearchHijackingSerpLandingCount, 0);
+   registry->RegisterBooleanPref(prefs::kHashPrefixRealTimeChecksAllowedByPolicy,
+                                 true);
+-  registry->RegisterBooleanPref(prefs::kSafeBrowsingSurveysEnabled, true);
++  registry->RegisterBooleanPref(prefs::kSafeBrowsingSurveysEnabled, false);
+   registry->RegisterBooleanPref(prefs::kSafeBrowsingDeepScanningEnabled, true);
+   registry->RegisterBooleanPref(
+       prefs::kSafeBrowsingScoutReportingEnabledWhenDeprecated, false);
+diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
+index b65a0d3553..1c3f29f3e6 100644
+--- a/components/variations/service/variations_service.cc
++++ b/components/variations/service/variations_service.cc
+@@ -537,17 +537,6 @@ void VariationsService::RemoveObserver(Observer* observer) {
+ 
+ void VariationsService::OnAppEnterForeground() {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+-
+-  if (!IsFetchingEnabled()) {
+-    return;
+-  }
+-
+-  // On mobile platforms, initialize the fetch scheduler when we receive the
+-  // first app foreground notification.
+-  if (!request_scheduler_) {
+-    StartRepeatedVariationsSeedFetch();
+-  }
+-  request_scheduler_->OnAppEnterForeground();
+ }
+ 
+ void VariationsService::SetRestrictMode(const std::string& restrict_mode) {
