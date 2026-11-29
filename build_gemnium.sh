@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CHROMIUM_TAG="159.0.8154.33"
-GEMNIUM_REVISION="-r3"
+GEMNIUM_REVISION="-r4"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
 CONTAINER_NAME="gemnium-builder"
