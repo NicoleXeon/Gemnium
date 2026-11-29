@@ -1,3 +1,73 @@
+diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
+index 8e3d21a9f1..4c9a12b7e3 100644
+--- a/chrome/android/java/AndroidManifest.xml
++++ b/chrome/android/java/AndroidManifest.xml
+@@ -39,6 +39,5 @@
+     <uses-permission-sdk-23 android:name="android.permission.ACCESS_WIFI_STATE" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+ 
+-    <uses-permission-sdk-23 android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
+     <uses-permission-sdk-23 android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+     <uses-permission-sdk-23 android:name="android.permission.BLUETOOTH_CONNECT"/>
+@@ -158,22 +157,21 @@
+     <permission android:name="{{ manifest_package }}.permission.CHILD_SERVICE" android:protectionLevel="signature" />
+     <permission android:name="{{ manifest_package }}.permission.READ_WRITE_BOOKMARK_FOLDERS" android:protectionLevel="signatureOrSystem" />
+     <permission android:name="{{ manifest_package }}.TOS_ACKED" android:protectionLevel="signatureOrSystem" />
+-    <!-- Only chrome can receive the messages and registration result -->
+-    <permission android:name="{{ manifest_package }}.permission.C2D_MESSAGE"
+-        android:protectionLevel="signature" />
+     <permission android:name="{{ manifest_package }}.permission.DEBUG"
+                 android:label="Debug web pages"
+                 android:protectionLevel="signature" />
+ 
+-    <uses-permission android:name="{{ manifest_package }}.permission.C2D_MESSAGE" />
+     <uses-permission android:name="{{ manifest_package }}.permission.READ_WRITE_BOOKMARK_FOLDERS" />
+     <uses-permission android:name="{{ manifest_package }}.TOS_ACKED" />
+ 
+     <uses-permission android:name="com.chrome.permission.DEVICE_EXTRAS" />
+-    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
+ 
+-    <uses-permission android:name="com.google.android.apps.now.CURRENT_ACCOUNT_ACCESS" />
++    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" tools:node="remove" />
++    <uses-permission android:name="com.google.android.apps.aicore.service.BIND_SERVICE" tools:node="remove" />
++    <queries>
++        <package android:name="com.google.android.aicore" tools:node="remove" />
++    </queries>
+ 
+     <!-- Permission for using pinned windowing layer for document picture-in-picture. -->
+     <uses-permission android:name="android.permission.USE_PINNED_WINDOWING_LAYER" />
+@@ -1305,8 +1303,8 @@
+         <service
+             android:name="com.google.android.gms.cast.framework.ReconnectionService"
+             tools:node="remove" />
+ 
+-        <property android:name="android.adservices.AD_SERVICES_CONFIG"
+-            android:resource="@xml/ad_services_config" />
++        <property android:name="android.adservices.AD_SERVICES_CONFIG"
++            tools:node="remove" />
+ 
+         <!-- MlKitInitProvider runs MLKit initialization synchronously on the main
+@@ -1493,7 +1491,19 @@
+       <!-- We call FirebaseApp.initializeApp() explicitly rather than relying on this hook for better control over when it happens. -->
+       <provider
+           android:name="com.google.firebase.provider.FirebaseInitProvider"
+           tools:node="remove">
+       </provider>
++      <uses-library
++          android:name="android.ext.adservices"
++          tools:node="remove" />
++      <receiver
++          android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
++          tools:node="remove" />
++      <service
++          android:name="com.google.firebase.messaging.FirebaseMessagingService"
++          tools:node="remove" />
++      <activity
++          android:name="com.google.android.gms.common.api.GoogleApiActivity"
++          tools:node="remove" />
+ 
+       <!-- The Play Core library added support for Play Asset Delivery (PAD), which is primarily
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
 index 2207422db7..dc98d5ff68 100644
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java

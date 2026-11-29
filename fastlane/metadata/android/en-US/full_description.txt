@@ -1,0 +1,7 @@
+Gemnium is a privacy-hardened, de-Googled build of Chromium for Android (arm64-v8a) that retains full desktop extension support.
+
+Key features:
+- Native Manifest V3 desktop extension support (such as uBlock Origin Lite) accessible directly from the main browser menu on phone viewports.
+- Zero Google background telemetry: Omaha update checks, Google Safe Browsing API bridges, Finch/Variations seed fetches, Gaia account polling, and Private Prefetch Proxy endpoints are stripped at compile time.
+- Clean Android manifest with Google Play Services, Firebase Cloud Messaging, AdServices, and AICore bindings removed.
+- Built from upstream Chromium source with a transparent, reproducible 7-patch series and packet-capture network audit scripts.
