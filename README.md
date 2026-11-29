@@ -34,6 +34,7 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
 - `04-gemnium-branding.patch`: Sets Gemnium package branding and launcher resources.
 - `05-degoogle-settings.patch`: Forces platform autofill, hides the dead Autofill with Google option and subpage entry, and strips telemetry/privacy links from settings.
 - `06-about-gemnium.patch`: Adds the attribution card and repository link to `AboutChromeSettings`.
+- `07-disable-background-services.patch`: Disables background Google services (component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, and password leak detection).
 
 ## Build Prerequisites
 
