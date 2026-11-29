@@ -77,7 +77,8 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 ## Roadmap / TODO
 
 - ~~Custom Release Key Signing (`v159+`):** Dedicated release keystore signing is now wired in via `signing.env` and `build_gemnium.sh` so builds use a consistent release signature rather than a debug key.~~
-- **Residual Network Endpoint Audit:** Google sign-in, sync, Google Services UI, privacy telemetry links, and dead Autofill with Google UI/subpage entries are stripped (with platform autofill enabled); next is auditing remaining background Google network endpoints (component updater, Safe Browsing, and connectivity checks) for zero unsolicited background traffic and **IzzyOnDroid** readiness.
+- ~~Background Google Services & Safe Browsing Removal (`v159-r3`):** Stripped Google sign-in, sync, Google Services UI, dead Autofill/Passwords UI, Safety Check update/Safe Browsing cards, Safe Browsing + GMS bridges, component updater, variations/Finch, network time sync, Google Private Prefetch Proxy, and password breach checks.~~
+- **Connectivity Check Audit & IzzyOnDroid Readiness:** Audit any remaining connectivity check probes via packet capture on cold start for zero unsolicited background traffic before submitting to **IzzyOnDroid**.
 - **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements
