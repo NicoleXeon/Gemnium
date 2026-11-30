@@ -178,6 +178,8 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 2. Tap **Add App** and paste this repository's GitHub URL.
 3. Obtainium will poll GitHub Releases, verify the signing certificate, and notify or install updates cleanly without adding updater bloat to the browser.
 
+[**Add Gemnium to Obtainium (One-Click Import)**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.gemnium.browser%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNicoleXeon%2FGemnium%22%2C%22author%22%3A%22NicoleXeon%22%2C%22name%22%3A%22Gemnium%22%7D)
+
 ## Roadmap / TODO
 
 - ~~Custom Release Key Signing (`v159+`):** Dedicated release keystore signing is now wired in via `signing.env` and `build_gemnium.sh` so builds use a consistent release signature rather than a debug key.~~
