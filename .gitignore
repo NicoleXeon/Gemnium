@@ -17,3 +17,4 @@ releases/
 *.jks
 *.keystore
 signing.env
+endpoint_detail.txt

@@ -9,7 +9,57 @@ CONTAINER_NAME="gemnium-builder"
 CONTAINER_USER="builder"
 
 cd "$WORKDIR"
-mkdir -p "$WORKDIR/patches" "$WORKDIR/ccache" "$WORKDIR/releases"
+mkdir -p "$WORKDIR/patches" "$WORKDIR/ccache" "$WORKDIR/releases" "$WORKDIR/tools"
+
+# Parse optional CLI override (--audit / --no-audit)
+FORCE_AUDIT=""
+for arg in "$@"; do
+  case "$arg" in
+    --audit) FORCE_AUDIT="1" ;;
+    --no-audit) FORCE_AUDIT="0" ;;
+  esac
+done
+
+# Decide whether to run the pre-build source endpoint scan and explain why
+RUN_AUDIT=0
+AUDIT_REASON=""
+SYNCED_TAG=""
+if [ -f "$WORKDIR/chromium/.synced_tag" ]; then
+  SYNCED_TAG="$(cat "$WORKDIR/chromium/.synced_tag")"
+fi
+
+if [ ! -f "$WORKDIR/endpoint.txt" ]; then
+  RUN_AUDIT=1
+  AUDIT_REASON="endpoint.txt is not present; running mandatory initial endpoint scan (no prompt)"
+elif [ -n "$SYNCED_TAG" ] && [ "$SYNCED_TAG" != "$CHROMIUM_TAG" ]; then
+  RUN_AUDIT=1
+  AUDIT_REASON="Upstream Chromium tag changed (${SYNCED_TAG} ->${CHROMIUM_TAG}); running mandatory endpoint scan (no prompt)"
+elif [ "$FORCE_AUDIT" = "1" ]; then
+  RUN_AUDIT=1
+  AUDIT_REASON="--audit flag supplied; forcing endpoint scan (no prompt)"
+elif [ "$FORCE_AUDIT" = "0" ]; then
+  RUN_AUDIT=0
+  AUDIT_REASON="--no-audit flag supplied; skipping endpoint scan"
+elif [ -t 0 ]; then
+  REPLY=""
+  read -r -t 10 -p "==> endpoint.txt present on ${CHROMIUM_TAG}. Scan source tree for new endpoints? [y/N] (auto-skip in 10s): " REPLY || true
+  echo ""
+  case "${REPLY,,}" in
+    y|yes)
+      RUN_AUDIT=1
+      AUDIT_REASON="User requested source endpoint scan"
+      ;;
+    *)
+      RUN_AUDIT=0
+      AUDIT_REASON="Skipped by user (or 10s timeout reached) on unchanged tag ${CHROMIUM_TAG}"
+      ;;
+  esac
+else
+  RUN_AUDIT=0
+  AUDIT_REASON="Non-interactive shell with existing endpoint.txt on ${CHROMIUM_TAG}; skipping source endpoint scan"
+fi
+
+echo "==> Source audit decision: ${AUDIT_REASON}."
 
 # 0. Mount dedicated ccache volume if configured in /etc/fstab
 if [ -f /etc/fstab ] && grep -qs "$WORKDIR/ccache" /etc/fstab && ! mountpoint -q "$WORKDIR/ccache"; then
@@ -105,6 +155,8 @@ set -euo pipefail
 CHROMIUM_TAG="$1"
 WORKDIR="$2"
 GEMNIUM_REVISION="${3:-}"
+RUN_AUDIT="${4:-0}"
+AUDIT_REASON="${5:-}"
 CHROMIUM_REPO="https://chromium.googlesource.com/chromium/src.git"
 
 cd "$WORKDIR"
@@ -179,6 +231,9 @@ if [ -f "$WORKDIR/chromium/.synced_tag" ]; then
 fi
 
 if [ "$CURRENT_TAG" != "$CHROMIUM_TAG" ]; then
+  RUN_AUDIT=1
+  AUDIT_REASON="Upstream Chromium tag changed (${CURRENT_TAG:-none} ->${CHROMIUM_TAG}); mandatory endpoint scan enforced"
+
   echo "==> Fetching upstream Chromium tag $CHROMIUM_TAG (shallow)..."
   git fetch --depth 1 origin "+refs/tags/${CHROMIUM_TAG}:refs/tags/${CHROMIUM_TAG}"
   git checkout -f -B gemnium-base "refs/tags/${CHROMIUM_TAG}"
@@ -226,7 +281,7 @@ if [ -f "$WORKDIR/chromium/.applied_patches_hash" ]; then
 fi
 
 if [ "$DESIRED_PATCH_HASH" != "$APPLIED_PATCH_HASH" ]; then
-  echo "==> Resetting source tree to $CHROMIUM_TAG and applying ${#PATCH_FILES[@]} patch(es)..."
+  echo "==> Resetting source tree to $CHROMIUM_TAG and applying${#PATCH_FILES[@]} patch(es)..."
   git reset --hard "refs/tags/${CHROMIUM_TAG}"
   git clean -fd -e out/
   for p in "${PATCH_FILES[@]}"; do
@@ -317,6 +372,21 @@ else
   echo "==> Patch, icon & string set unchanged ($DESIRED_PATCH_HASH); keeping working tree."
 fi
 
+# 4.5 Pre-build network endpoint gatekeeper
+if [ "$RUN_AUDIT" -eq 1 ]; then
+  echo "==> Running pre-build source endpoint audit: ${AUDIT_REASON}"
+  if [ ! -f "$WORKDIR/tools/audit_endpoints.py" ]; then
+    echo "ERROR: Endpoint audit script missing at $WORKDIR/tools/audit_endpoints.py" >&2
+    exit 1
+  fi
+
+  python3 "$WORKDIR/tools/audit_endpoints.py" "$WORKDIR/chromium/src" \
+    --catalog "$WORKDIR/endpoint.txt" \
+    --detail-out "$WORKDIR/endpoint_detail.txt"
+else
+  echo "==> Skipping pre-build source endpoint audit: ${AUDIT_REASON}"
+fi
+
 # 5. Idempotent GN args (stock Android defaults + custom package ID + ccache-compatible non-module C++)
 mkdir -p "$WORKDIR/chromium/src/out/Release"
 cat << GNARGS > "$WORKDIR/chromium/src/out/Release/args.gn.tmp"
@@ -366,7 +436,7 @@ fi
 echo "==> Building chrome_public_apk (${CHROMIUM_TAG}${GEMNIUM_REVISION})..."
 autoninja -C out/Release chrome_public_apk
 
-# 6. Export named release APK & SHA-256 checksum
+# 6. Post-build compiled APK binary & endpoint gatekeeper + export
 APK_SRC="$WORKDIR/chromium/src/out/Release/apks/ChromePublic.apk"
 APK_NAME="Gemnium-${CHROMIUM_TAG}${GEMNIUM_REVISION}-arm64-v8a.apk"
 RELEASE_DIR="$WORKDIR/releases"
@@ -375,6 +445,15 @@ if [ ! -f "$APK_SRC" ]; then
   echo "ERROR: Expected built APK not found at $APK_SRC" >&2
   exit 1
 fi
+
+if [ ! -f "$WORKDIR/tools/audit_apk.py" ]; then
+  echo "ERROR: Post-build APK auditor missing at $WORKDIR/tools/audit_apk.py" >&2
+  exit 1
+fi
+
+echo "==> Running post-build compiled APK security audit..."
+python3 "$WORKDIR/tools/audit_apk.py" "$APK_SRC" \
+  --baseline "$WORKDIR/apk_baseline.txt"
 
 mkdir -p "$RELEASE_DIR"
 cp -f "$APK_SRC" "$RELEASE_DIR/$APK_NAME"
@@ -392,4 +471,6 @@ ccache -s
 INNER
 
 chmod +x "$WORKDIR/build_gemnium.sh" "$WORKDIR/.inner_build.sh"
-docker exec -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR" "$GEMNIUM_REVISION"
+TTY_FLAG=()
+[ -t 1 ] && TTY_FLAG=(-t)
+docker exec "${TTY_FLAG[@]}" -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR" "$GEMNIUM_REVISION" "$RUN_AUDIT" "$AUDIT_REASON"

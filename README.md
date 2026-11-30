@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/Gemnium_Logo512.png" alt="Gemnium Logo" width="144" height="144" />
+  <img src="icons/Gemnium_Logo512.png" alt="Gemnium Logo" width="512" height="512" />
 </p>
 
 # Gemnium Browser
@@ -8,12 +8,19 @@ Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android 
 
 Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
 
+## Philosophy
+
+Gemnium is built around a simple rule: **a browser should be something you can actually use every day without it getting in your way, while keeping Google telemetry strictly at bay.**
+
+Aggressive privacy forks often pile on hundreds of brittle C++ patches that lag months behind upstream security releases, break desktop add-ons, or cause random crashes on real-world sites. Gemnium takes the opposite approach: stay close to upstream Chromium's current stable milestone, keep the patchset surgical and transparent, let modern Manifest V3 extensions work out of the box, and strip out Google's background services, trackers, and phone-home endpoints so the browser stays fast, reliable, and quiet on the wire.
+
 ## Key Features
 
 - **Blazing Fast & Lean:** Strips unnecessary Google account/sync overhead and field trial bloat so cold launches and page loads feel snappy and responsive compared to stock browser bloat.
 - **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu.
 - **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points (`02-disable-google-signin.patch`), removes dead Autofill with Google UI and subpage entries (`05-degoogle-settings.patch`), and disables field trial configs and reporting at build time.
 - **Clean Manifest & Zero Trackers (`-r5`):** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
+- **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
 - **Third-Party Autofill Support:** Works cleanly with Android Autofill providers such as Bitwarden and self-hosted Vaultwarden instances (for increased privacy).
 - **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround (`01-fix-adreno-vulkan.patch`) for Qualcomm Adreno devices.
 - **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with `ccache` integration and shallow tag sync.
@@ -60,7 +67,7 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
    cp apikeys.env.example apikeys.env
    ```
 
-2. Run the build script:
+2. Run the build script (pass `--audit` to force a full source endpoint scan on an unchanged tag, or `--no-audit` to skip the prompt when `endpoint.txt` already exists):
    ```bash
    ./build_gemnium.sh
    ```
@@ -75,9 +82,46 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
    adb install -r Gemnium-*.apk
    ```
 
+## Automated Supply-Chain & Endpoint Audit Gates
+
+To prevent upstream Chromium milestone bumps (such as `v160+`) from silently introducing new Google phoning-home URLs or prebuilt proprietary binaries, `build_gemnium.sh` runs a two-stage automated audit pipeline around every build using two tracked baseline files in the repository root (`endpoint.txt` and `apk_baseline.txt`).
+
+### What Each Tool Does
+
+1. **`tools/audit_endpoints.py` (Pre-Build Source Endpoint Gatekeeper):**
+   - Strips C/C++/Java/JS, Python/GN, and XML/HTML comments across source, build, resource, and manifest files (ignoring test trees and standard W3C/Android XML schema namespaces) and extracts every live `http://`, `https://`, `ws://`, and `wss://` URL.
+   - Compares the sorted catalog against `endpoint.txt` and writes a `URL -> file:line` lookup map to `endpoint_detail.txt`.
+   - **Hard Gate:** If even one new uncatalogued URL appears in the patched source tree, `audit_endpoints.py` prints the exact `file:line` offenders, prints step-by-step remediation commands, and **halts compilation (`exit 1`) before Ninja runs**.
+2. **`tools/audit_apk.py` (Post-Build Compiled APK X-Ray Gatekeeper):**
+   - Runs unconditionally after `autoninja` finishes and before `ChromePublic.apk` is copied to `releases/`.
+   - Inspects the compiled APK archive directly (using Python's standard library, with zero external SDK dependencies): hashes every bundled `lib/arm64-v8a/*.so`, parses every `classes*.dex` string table to extract all Java/Kotlin package namespaces, and extracts every embedded URL inside native libraries, DEX bytecode, and packaged XML/JSON/JS assets.
+   - **Hard Gate:** Compares against `apk_baseline.txt` and **aborts release export (`exit 1`)** if any new `.so` library, new DEX package prefix (flagging `google` or `firebase` namespaces), or new embedded URL appears inside the compiled binary, catching payloads hidden inside prebuilt `.aar` or `.jar` blobs that static source regexes cannot see without cluttering git with host-toolchain hashes.
+
+### How to Operate & Triage
+
+- **Automatic vs. Prompted Execution:**
+  - **Initial run or upstream `CHROMIUM_TAG` bump:** `build_gemnium.sh` forces the pre-build source endpoint scan automatically without prompting and explains why in the build log.
+  - **Subsequent builds on the same tag:** `build_gemnium.sh` asks `Scan source tree for new endpoints? [y/N]` with a 10-second auto-skip timeout so incremental rebuilds stay fast. You can override this with `./build_gemnium.sh --audit` or `./build_gemnium.sh --no-audit`.
+  - **Post-build APK check:** Always runs automatically at the end of every build (takes under 1 second).
+- **Inspecting & Rejecting Unwanted Additions:**
+  - Trace which GN target pulled a new `.so` library into the Android APK:
+    ```bash
+    cd chromium/src && gn path out/Release //chrome/android:chrome_public_apk <target>
+    ```
+  - Strip unwanted dependencies or endpoints via a new `.patch` file in `patches/` and re-run `./build_gemnium.sh`.
+- **Accepting Reviewed Changes into Git Baselines:**
+  - Whenever an audit halts and you have verified the additions are harmless, refresh the corresponding baseline with `--update` and commit it:
+    ```bash
+    # Accept reviewed source endpoints:
+    python3 tools/audit_endpoints.py chromium/src --catalog endpoint.txt --detail-out endpoint_detail.txt --update
+
+    # Accept reviewed compiled APK contents:
+    python3 tools/audit_apk.py chromium/src/out/Release/apks/ChromePublic.apk --baseline apk_baseline.txt --update
+    ```
+
 ## Network Audit & Verification (`159.0.8154.33-r4` / `-r5`)
 
-Rather than relying on build flags alone, `159.0.8154.33-r4` was empirically audited at the packet level using `tools/audit_gemnium.sh`, a reproducible bash harness built around `tcpdump`, `tshark`, and NetworkManager Wi-Fi hotspot isolation. In `159.0.8154.33-r5`, the merged `AndroidManifest.xml` was additionally audited and stripped of residual Google/Firebase/AdServices/AICore permissions and components, verified with `apksigner` (APK Signature Scheme v2) and `exodus-standalone` (0 trackers) in preparation for IzzyOnDroid inclusion.
+Rather than relying on build flags alone, `159.0.8154.33-r4` was empirically audited at the packet level using `tools/audit_gemnium.sh`, a reproducible bash harness built around `tcpdump`, `tshark`, and NetworkManager Wi-Fi hotspot isolation. In `159.0.8154.33-r5`, the merged `AndroidManifest.xml` was additionally audited and stripped of residual Google/Firebase/AdServices/AICore permissions and components, and verified with `apksigner` (APK Signature Scheme v2) and `exodus-standalone` (0 trackers).
 
 ### How `tools/audit_gemnium.sh` Works
 
@@ -86,7 +130,7 @@ Rather than relying on build flags alone, `159.0.8154.33-r4` was empirically aud
 3. **45-Second Cold-Start Capture (`coldstart.pcap`):** Launches Gemnium from a completely cold state onto a blank New Tab Page without user interaction and records every DNS query, TLS/QUIC SNI handshake, and outbound socket connection.
 4. **Automated `tshark` Diff:** Extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) from both `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
 
-### Running the Audit Yourself. And please open an issue if you spot anything that should not be there.
+### Running the Audit Yourself (And please open an issue if you spot anything that should not be there)
 
 ```bash
 # Prerequisites on Debian/Ubuntu:
@@ -126,7 +170,7 @@ staticcdn.duckduckgo.com
 
 ## Updates & Releases
 
-Prebuilt `arm64-v8a` APKs are published under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone.
+Prebuilt `arm64-v8a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8a` Chromium build sits around ~350 MB, well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
 
 To keep Gemnium strictly zero-telemetry with zero background network connections on startup, no self-update checker is built into the browser. Instead, track new builds externally using **Obtainium**:
 
@@ -139,8 +183,8 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~Custom Release Key Signing (`v159+`):** Dedicated release keystore signing is now wired in via `signing.env` and `build_gemnium.sh` so builds use a consistent release signature rather than a debug key.~~
 - ~~Full De-Googling & Endpoint Eradication (`v159-r4`):** Stripped Google sign-in, sync, Google Services UI, dead Autofill/Passwords UI, Safety Check update/Safe Browsing cards, Safe Browsing + GMS bridges, Android Omaha update scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Google Private Prefetch Proxy, and password breach checks.~~
 - ~~Connectivity Check Audit (`v159-r4`):** Verified zero background Google traffic on cold start via `tools/audit_gemnium.sh` (`tcpdump` + `tshark`).~~
-- ~~Manifest Hardening & Tracker Audit (`v159-r5`):** Stripped residual `c2dm`, `C2D_MESSAGE`, `CURRENT_ACCOUNT_ACCESS`, AdServices, AICore, and Firebase AAR manifest entries via `tools:node="remove"`, verified with `apksigner` and `exodus-standalone` (0 trackers), and added BSD-3-Clause `LICENSE` and Fastlane metadata for IzzyOnDroid.~~
-- **IzzyOnDroid Submission:** Submit the audited `159.0.8154.33-r5` release to **IzzyOnDroid**.
+- ~~Manifest Hardening & Tracker Audit (`v159-r5`):** Stripped residual `c2dm`, `C2D_MESSAGE`, `CURRENT_ACCOUNT_ACCESS`, AdServices, AICore, and Firebase AAR manifest entries via `tools:node="remove"`, verified with `apksigner` and `exodus-standalone` (0 trackers), and added BSD-3-Clause `LICENSE` and Fastlane metadata.~~
+- ~~Automated Supply-Chain & Endpoint Build Gates (`v159-r5+`):** Added pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) wired directly into `build_gemnium.sh`.~~
 - **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements
