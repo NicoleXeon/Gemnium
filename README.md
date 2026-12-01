@@ -14,6 +14,8 @@ Gemnium is built around a simple rule: **a browser should be something you can a
 
 Aggressive privacy forks often pile on hundreds of brittle C++ patches that lag months behind upstream security releases, break desktop add-ons, or cause random crashes on real-world sites. Gemnium takes the opposite approach: stay close to upstream Chromium's current stable milestone, keep the patchset surgical and transparent, let modern Manifest V3 extensions work out of the box, and strip out Google's background services, trackers, and phone-home endpoints so the browser stays fast, reliable, and quiet on the wire.
 
+Because long-term maintainability comes first, **issues and pull requests asking to add new UI elements, built-in adblockers, or bespoke features to the C++ or Java codebase will be closed without merging.** If you want extra functionality, install a Manifest V3 extension or write a lightweight one yourself. Keeping customization in sandboxed JavaScript means a single **Clear storage** tap brings the browser right back to stock without bloating the core engine. If you want a heavily modified Chromium build, you are welcome to clone this repository, apply your own patches, and publish your own fork. Bug reports, upstream rebase fixes, and telemetry regression catches are always welcome.
+
 ## Key Features
 
 - **Blazing Fast & Lean:** Strips unnecessary Google account/sync overhead and field trial bloat so cold launches and page loads feel snappy and responsive compared to stock browser bloat.
