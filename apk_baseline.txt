@@ -4,7 +4,7 @@ LIB	lib/arm64-v8a/libandroidx.xr.arcore.openxr.so	d8869b35b321ac814eb2ba3e24564f
 LIB	lib/arm64-v8a/libandroidx.xr.runtime.openxr.so	22dd5f9d18af0f0c9649cff347d2146692772a47e871acdc6fb4ceffeefa901d	559672
 LIB	lib/arm64-v8a/libarcore_sdk_c.so	e37317d976a0c872d1e32228056a6170876599e6f640ea774f0215e85467869c	68056
 LIB	lib/arm64-v8a/libarcore_sdk_jni.so	6075e760850e03e705c0a334fa76eb7cc9cce6ea277072f35c03c83c753b0c69	100808
-LIB	lib/arm64-v8a/libchrome.so	09b4f160be3847257077cac1b03c46cb3b6ab942f92f6e33b6f8ff19c7e612eb	260508232
+LIB	lib/arm64-v8a/libchrome.so	bdd29fd2adbf27264fda1d052c9a5f2e7b8618e5d989fe9251273324a82d6cb0	260704840
 LIB	lib/arm64-v8a/libchromium_android_linker.so	130fbf632d0b83e0ee3819fbc6fa3d8322999afe5bc1b22c8b0ef581b1cb5d9d	16368
 LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	6288764ec381403c48fd40636f5bdd3075104f211a21fd41a4ea6a4836032826	6128
 LIB	lib/arm64-v8a/libimpress_api_jni.so	694d44f066f1f8d2b5424e499756ec49bc51b4d763ae5107d37c2d3c09e7484b	18641032
@@ -1102,7 +1102,10 @@ URL	https://crbug.com/550350271
 URL	https://crbug.com/558362033
 URL	https://crbug.com/569195060
 URL	https://crbug.com/573237633
+URL	https://crbug.com/580872855
 URL	https://crbug.com/581018327
+URL	https://crbug.com/587021111
+URL	https://crbug.com/589728740
 URL	https://crbug.com/619103
 URL	https://crbug.com/981419
 URL	https://crbug.com/chromium/1361662
