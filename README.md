@@ -120,35 +120,42 @@ To prevent upstream Chromium milestone bumps (such as `v160+`) from silently int
     # Accept reviewed compiled APK contents:
     python3 tools/audit_apk.py chromium/src/out/Release/apks/ChromePublic.apk --baseline apk_baseline.txt --update
     ```
+## Network Audit & Verification (`159.0.8154.58`)
 
-## Network Audit & Verification (`159.0.8154.33-r4` / `-r5`)
+Rather than relying on build flags alone, every Gemnium release is audited both statically and at the packet level:
 
-Rather than relying on build flags alone, `159.0.8154.33-r4` was empirically audited at the packet level using `tools/audit_gemnium.sh`, a reproducible bash harness built around `tcpdump`, `tshark`, and NetworkManager Wi-Fi hotspot isolation. In `159.0.8154.33-r5`, the merged `AndroidManifest.xml` was additionally audited and stripped of residual Google/Firebase/AdServices/AICore permissions and components, and verified with `apksigner` (APK Signature Scheme v2) and `exodus-standalone` (0 trackers).
+* **Static Binary & Manifest Hardening:** The merged `AndroidManifest.xml` is stripped of residual Google, Firebase, AdServices, and AICore permissions and components, signed with APK Signature Scheme v2 (`apksigner`), diffed against `apk_baseline.txt` (`tools/audit_apk.py`) to block unexpected `.so` libraries, DEX packages, or embedded URLs, and verified with `exodus-standalone` (0 trackers).
+* **Live Wire Packet Audit (`tools/audit_gemnium.sh`):** Empirically verified at the link layer using a reproducible bash harness built around `tcpdump`, `tshark`, NetworkManager Wi-Fi hotspot isolation, and USB ADB automation.
 
 ### How `tools/audit_gemnium.sh` Works
 
 1. **Isolated Hotspot Capture:** Connects the Android handset to a dedicated Linux Wi-Fi hotspot (`nmcli` / `dnsmasq`) and locks `tcpdump` onto the handset's link-layer MAC address (`ether host <MAC>`).
-2. **45-Second Idle Baseline (`baseline.pcap`):** Captures background Android OS and carrier radio traffic while Gemnium is force-stopped, establishing a clean control baseline.
-3. **45-Second Cold-Start Capture (`coldstart.pcap`):** Launches Gemnium from a completely cold state onto a blank New Tab Page without user interaction and records every DNS query, TLS/QUIC SNI handshake, and outbound socket connection.
-4. **Automated `tshark` Diff:** Extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) from both `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
+2. **45-Second Idle Baseline (`baseline.pcap`):** Automatically force-stops Gemnium via USB ADB (`am force-stop`, with `--manual` fallback) and captures background Android OS and carrier radio traffic to establish a clean control baseline.
+3. **45-Second Cold-Start Capture (`coldstart.pcap`):** Arms `tcpdump` first, then cold-launches Gemnium via ADB (`am start`) onto a blank New Tab Page without user interaction, recording every DNS query, TLS/QUIC SNI handshake, and outbound socket connection from millisecond zero.
+4. **Automated `tshark` Diff & Telemetry Check:** Runs an automated check for Google/telemetry domains, extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) from both `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
 
 ### Running the Audit Yourself (And please open an issue if you spot anything that should not be there)
 
 ```bash
 # Prerequisites on Debian/Ubuntu:
-sudo apt install -y tcpdump tshark network-manager
+sudo apt install -y tcpdump tshark network-manager adb
 
-# Start a Wi-Fi hotspot on your Linux host, connect your Android device, then run:
+# Start a Wi-Fi hotspot on your Linux host, connect your Android device
+# (enable USB debugging and plug in via USB for hands-free ADB automation,
+# or pass --manual for interactive prompts), then run:
 ./tools/audit_gemnium.sh --redact
 ```
 
-### Verified `-r4` Cold-Start Result
+### Verified `159.0.8154.58` Cold-Start Result
 
-Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with MicroG, my daily driver) actively signed into microG (`159.0.8154.33-r4`, 45-second cold-start window):
+Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`159.0.8154.58`, 45-second cold-start window, automated via USB ADB):
 
 ```text
 === GEMNIUM COLD-START NETWORK AUDIT ===
-Window: 45s
+Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC] | Window: 45s | Mode: ADB
+
+--- [0] GOOGLE / TELEMETRY DOMAIN CHECK ---
+PASS: Zero Google domains detected during Gemnium cold start.
 
 --- [1] NEW DOMAINS SEEN ONLY DURING GEMNIUM COLD START ---
 staticcdn.duckduckgo.com
@@ -157,18 +164,14 @@ staticcdn.duckduckgo.com
 staticcdn.duckduckgo.com
 
 --- [3] ALL DOMAINS IN IDLE BASELINE ---
-(NONE)
+mtalk.google.com
 
 --- [4] OUTBOUND IP:PORT ENDPOINTS DURING GEMNIUM CAPTURE ---
-<HOTSPOT_GW>,<DEVICE_IP> TCP/2428
 <HOTSPOT_GW> TCP/53
-185.153.237.96 TCP/4500
 52.142.125.222 TCP/443
 ```
 
-- **Zero Google connections:** Zero DNS queries, TLS handshakes, or QUIC packets to `accounts.google.com`, `update.googleapis.com`, `clients2.google.com`, `safebrowsing.googleapis.com`, or any Google IP range.
-- **`staticcdn.duckduckgo.com` (`52.142.125.222:443`):** One-time favicon fetch for the active default search engine (DuckDuckGo).
-- **`185.153.237.96:4500`:** Android OS carrier IPSec NAT-T (VoWiFi keepalive), unrelated to Gemnium.
+*(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's Azure-hosted static CDN fetching the default search engine favicon on a fresh cold-start profile; `mtalk.google.com` is microG's background push connection observed strictly in the idle OS baseline.)*
 
 ## Updates & Releases
 
