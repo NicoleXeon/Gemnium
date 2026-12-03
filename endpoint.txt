@@ -344,6 +344,7 @@ http://10.0.0.0/
 http://10.0.0.0:256
 http://10.0.0.1
 http://10.0.0.1/
+http://10.0.0.1/manifest.json
 http://10.0.0.1/xyz.foo
 http://10.0.0.1:8080/.well-known/change-password
 http://10.0.0.1:8080/settings/
@@ -479,6 +480,7 @@ http://192.168.1.1/apps
 http://192.168.1.1/favicon.png
 http://192.168.1.1/foo.html
 http://192.168.1.1/login
+http://192.168.1.1/manifest.json
 http://192.168.1.1/path
 http://192.168.1.10
 http://192.168.1.10/apps
@@ -739,8 +741,6 @@ http://Not.Accurate.Trigger.Url/
 http://THIS-WILL-BE-REPLACED
 http://URL.test
 http://UnequalEntryIdAndUrl.com/
-http://User:pw@Example.COM:8080/a?b=1
-http://User:pw@Example.COM:8080/login?x=1
 http://WWW.ANDROID.COM
 http://WWW.GooGLE.CoM
 http://WWW.yandex.ru
@@ -4157,6 +4157,7 @@ http://docutils.sourceforge.net/rst.html
 http://does-not-exist.test/foo.js
 http://does-not-exist.test/image.png
 http://does-not-exist.test/ssl/google_files/logo.gif
+http://does-not-exist.test?_requestid=12345
 http://does-not-matter.com/
 http://does-not.exist/
 http://does.not.exist
@@ -5016,6 +5017,17 @@ http://findersocket.com/
 http://first-url.com
 http://first.com
 http://first.example
+http://first.example.com/from_ref
+http://first.example.com/from_ref#different
+http://first.example.com/from_ref#flaky
+http://first.example.com/from_ref#initial
+http://first.example.com/other
+http://first.example.com/pivot
+http://first.example.com/redirect
+http://first.example.com/redirect#different
+http://first.example.com/redirect#frag
+http://first.example.com/redirect#initial
+http://first.example.com/redirect#section
 http://first.example/*
 http://first.page.com/
 http://first.phishy.url.com
@@ -7951,6 +7963,7 @@ http://mysearchresults.com/
 http://mysomesite.com/
 http://myspace.com/
 http://mystery.site/foo.html
+http://mystery.site/foo.html#section
 http://mytown.asahi.com/ehime/
 http://mytown.asahi.com/fukuoka/
 http://mytown.asahi.com/hiroshima/
@@ -8321,10 +8334,12 @@ http://other.com/x
 http://other.com:8080/
 http://other.domain.example.com
 http://other.example.com
+http://other.example.com/
 http://other.example.com/bar.png
 http://other.example.com/baz
 http://other.example.com/foo.png
 http://other.example.com/page2
+http://other.example.com/start
 http://other.example.com:8080
 http://other.example/*
 http://other.example/script.js
@@ -8337,6 +8352,8 @@ http://other.origin.com/basic.html
 http://other.page.com
 http://other.page.com#frag
 http://other.random.url.com
+http://other.site/redirect
+http://other.site/redirect.html
 http://other.test
 http://other.test-location.com/image.png
 http://other.test.com
@@ -9204,6 +9221,7 @@ http://shopping.jagran.com/Product_Details.aspx?ItemId=10873
 http://shoppingmeta.com/
 http://short-answer-question-url.com
 http://short.org/proxy.pac
+http://shortener.site/link
 http://shortn/_3hMZTFr1Iv
 http://shortn/_3iFWcdjy0P
 http://shortn/_ItBDdHoyCf
@@ -9528,6 +9546,7 @@ http://sub.isolated.com
 http://sub.isolated.com/
 http://sub.localhost
 http://sub.localhost:3000
+http://sub.mystery.site/redirect.html
 http://sub.one.com
 http://sub.provider1.com/page
 http://sub.site.example
@@ -9804,6 +9823,7 @@ http://test.org/another
 http://test.org/next.html
 http://test.org/otherpage
 http://test.org/page
+http://test.org/page#section
 http://test.org/page1
 http://test.org/page2
 http://test.org/page3
@@ -10179,6 +10199,7 @@ http://unread_local_url.com/
 http://unreadfoobar.com
 http://unreadfoobar2.com
 http://unrelated.com
+http://unrelated.example/
 http://unseen_account_url.com/
 http://unseen_common_url.com/
 http://unseen_local_url.com/
@@ -13510,6 +13531,7 @@ http://www.donkeymails.com/
 http://www.donya-e-eqtesad.com/
 http://www.doodle.com/
 http://www.doodle.com/interactive
+http://www.doodle.com/logos/doodle_small.png
 http://www.doridro.com/
 http://www.dorkly.com/
 http://www.dospy.com/
@@ -21876,6 +21898,8 @@ http://www.tui18.com/
 http://www.tukif.com/
 http://www.tumblr.com/
 http://www.tunafish.com
+http://www.tunafish.com/final
+http://www.tunafish.com/final#section
 http://www.tune-up.com/
 http://www.tune.pk/
 http://www.tunein.com/
@@ -28440,6 +28464,8 @@ https://B.com
 https://EXAMPLE.com/
 https://EXAMPLE.com/1.jpg
 https://ExE-Boss.tech
+https://Example.COM:8443/a?b=1
+https://Example.COM:8443/login?x=1
 https://HOST
 https://LOCALHOST.CORP.GOOGLE.COM:8888/search?q=test
 https://Mobile.example.de
@@ -28568,6 +28594,7 @@ https://[a:b:c:d
 https://[a:b:c:d::]:8080
 https://[fdfs
 https://[fe80::202:b3ff:fe1e:8329
+https://[invalid
 https://[invalid-ipv6
 https://[invalid]/
 https://[invalid]/style.css
@@ -28770,14 +28797,19 @@ https://a.example.test/path1/
 https://a.example.test/path1/path2
 https://a.example/
 https://a.example/*
+https://a.example/00000000-0000-0000-0000-000000000000
 https://a.example/1
 https://a.example/?
 https://a.example/?q=%s
 https://a.example/call
 https://a.example/dict
 https://a.example/first?param=1
+https://a.example/inner.html
+https://a.example/other
+https://a.example/page
 https://a.example/pvt/issue
 https://a.example/redirected
+https://a.example/start
 https://a.example/x/y?q=f#h
 https://a.example2.com/bar/
 https://a.example:*
@@ -29255,6 +29287,7 @@ https://accounts.google.com/v3/signin/challenge/pwd
 https://accounts.google.com/v3/signin/speedbump/passkeyenrollment
 https://accounts.google.com:%d/
 https://accounts.google.com:123/
+https://accounts.google.com:8443
 https://accounts.google.de/
 https://accounts.google.de/page
 https://accounts.googlers.com
@@ -29312,6 +29345,7 @@ https://address_hints
 https://adhealers.com/
 https://admanmedia.com/
 https://admetricspro.com
+https://admin.example.com
 https://admin.google.com
 https://admin.google.com/ac/chrome/guides/
 https://admin.google.com/ac/chrome/guides/?ref=browser&utm_source=chrome_policy_cec
@@ -30618,6 +30652,7 @@ https://b.example/dict
 https://b.example/pvt/issue
 https://b.example/second
 https://b.example/subframe
+https://b.example/target
 https://b.example/x/y/z
 https://b.example:*
 https://b.foo.com
@@ -30811,6 +30846,7 @@ https://base.doo/ctalog?c=d
 https://base.doo/ctalog?c=dark
 https://base.doo/fullpage
 https://base.doo/log?a=dark
+https://base.doo/logos/doodle_small.png
 https://base.doo/logos/doodles/dark_mural.png
 https://base.doo/logos/doodles/mural.png
 https://base.doo/play
@@ -31074,6 +31110,7 @@ https://blog.chromium.org/2019/10/
 https://blog.chromium.org/2020/02/
 https://blog.chromium.org/2020/08/changes-to-chrome-app-support-timeline.html
 https://blog.codinghorror.com/sorting-for-humans-natural-sort-order/
+https://blog.example.com/
 https://blog.fleetsmith.com/what-is-user-approved-mdm-uamdm/
 https://blog.ganssle.io/articles/2021/10/
 https://blog.ganssle.io/articles/2021/10/setup-py-deprecated.html
@@ -35568,6 +35605,7 @@ https://confidentialcomputing.googleapis.com
 https://config-changed.test
 https://config-changed.test:444
 https://config/wpad.dat
+https://conflict.example.com
 https://confusing:@something.example:5/goat?sayit
 https://conn-failed.example.com/
 https://conn1.com
@@ -35580,6 +35618,7 @@ https://connection.allowlist/document.html
 https://connectivitycheck.gstatic.com/generate_204
 https://connexity.com/
 https://consent.google.com
+https://consent.google.com/landing
 https://consent.google.com/primitive?hl=en
 https://consent.google.com/signedin/embedded/landing
 https://consent.google.com/signedin/landing
@@ -38408,6 +38447,7 @@ https://crbug.com/543614
 https://crbug.com/545571571
 https://crbug.com/547970041
 https://crbug.com/548005877
+https://crbug.com/549347571
 https://crbug.com/549376305
 https://crbug.com/549995090
 https://crbug.com/550350271
@@ -38501,6 +38541,7 @@ https://crbug.com/577781532
 https://crbug.com/577990835
 https://crbug.com/578542537
 https://crbug.com/578639450
+https://crbug.com/579050373
 https://crbug.com/579496
 https://crbug.com/579553791
 https://crbug.com/579553983
@@ -38508,21 +38549,33 @@ https://crbug.com/579554693
 https://crbug.com/580586
 https://crbug.com/580803463
 https://crbug.com/580840306
+https://crbug.com/580872855
 https://crbug.com/580876710
 https://crbug.com/581018327
 https://crbug.com/581361
 https://crbug.com/581399
 https://crbug.com/581428041
 https://crbug.com/581535
+https://crbug.com/581829749
 https://crbug.com/582442907
 https://crbug.com/583026681
+https://crbug.com/583179912
+https://crbug.com/583907042
+https://crbug.com/583912406
 https://crbug.com/583945831
 https://crbug.com/584036299
+https://crbug.com/584370079
+https://crbug.com/584456702
 https://crbug.com/584456889
 https://crbug.com/584777695
+https://crbug.com/585546261
+https://crbug.com/586551518
+https://crbug.com/587021111
 https://crbug.com/587871
 https://crbug.com/589460
+https://crbug.com/589728740
 https://crbug.com/590440
+https://crbug.com/590563552
 https://crbug.com/590683
 https://crbug.com/593024
 https://crbug.com/594465
@@ -39567,10 +39620,10 @@ https://developer.chrome.com/blog/immutable-document-domain/
 https://developer.chrome.com/blog/improved-pwa-offline-detection/
 https://developer.chrome.com/blog/local-network-access
 https://developer.chrome.com/blog/new-in-devtools-92/#protocol-monitor
-https://developer.chrome.com/blog/new-in-devtools-november-2026/
-https://developer.chrome.com/blog/new-in-devtools-november-2026/#mcp
-https://developer.chrome.com/blog/new-in-devtools-november-2026/#sources
-https://developer.chrome.com/blog/new-in-devtools-november-2026/#web-install-manifest-diagnosti
+https://developer.chrome.com/blog/new-in-devtools-december-2026/
+https://developer.chrome.com/blog/new-in-devtools-december-2026/#mcp
+https://developer.chrome.com/blog/new-in-devtools-december-2026/#performance
+https://developer.chrome.com/blog/new-in-devtools-december-2026/#sources
 https://developer.chrome.com/blog/prerender-pages/
 https://developer.chrome.com/blog/process-sharing-experiment
 https://developer.chrome.com/blog/pwa-manifest-id/
@@ -46523,6 +46576,7 @@ https://docs.google.com/notmatched
 https://docs.google.com/open?x=prefix&id=tH3_d0C-1d
 https://docs.google.com/path1?q=query#fragmento
 https://docs.google.com/path?q=query#fragmento
+https://docs.google.com/picker
 https://docs.google.com/presentation/
 https://docs.google.com/presentation/1234
 https://docs.google.com/presentation/?usp=chrome_app
@@ -47045,6 +47099,9 @@ https://download.test
 https://downloads.example/a.swbn
 https://dpdb.webvr.rocks/dpdb.json
 https://drafts.css-houdini.org/css-animationworklet/
+https://drafts.css-houdini.org/css-layout-api-1/#get-a-layout-class-instance
+https://drafts.css-houdini.org/css-layout-api-1/#invoke-a-layout-callback
+https://drafts.css-houdini.org/css-layout-api-1/#invoke-an-intrinsic-sizes-callback
 https://drafts.css-houdini.org/css-layout-api/
 https://drafts.css-houdini.org/css-layout-api/#dom-layoutconstraints-data
 https://drafts.css-houdini.org/css-layout-api/#dom-layoutconstraints-fixedblocksize
@@ -52144,6 +52201,7 @@ https://first.example.com
 https://first.example.com/
 https://first.example.com/$
 https://first.example.com/abc
+https://first.example.com/pivot
 https://first.example.org
 https://first.example/
 https://first.example/?q=%s
@@ -57688,6 +57746,7 @@ https://google.com/instructions
 https://google.com/intl
 https://google.com/jollyroger
 https://google.com/launch
+https://google.com/login
 https://google.com/logo.png
 https://google.com/london
 https://google.com/mail
@@ -57914,6 +57973,7 @@ https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.j
 https://googlechromelabs.github.io/cros-sample-telemetry-extension/
 https://googlechromelabs.github.io/serial-terminal/
 https://googleicom/search?udm=50
+https://googlemail.com/
 https://googleplex-android-review.googlesource.com
 https://googleplex-android-review.googlesource.com/q/topic
 https://googleplex.com
@@ -58302,6 +58362,7 @@ https://html.spec.whatwg.org/#case-sensitivity-of-selectors
 https://html.spec.whatwg.org/#category-label
 https://html.spec.whatwg.org/#checkbox-state-(type=checkbox
 https://html.spec.whatwg.org/#clean-up-after-running-script
+https://html.spec.whatwg.org/#clone-an-option-into-a-selectedcontent
 https://html.spec.whatwg.org/#collections
 https://html.spec.whatwg.org/#color-state-(type=color
 https://html.spec.whatwg.org/#completely-finish-loading
@@ -59231,6 +59292,7 @@ https://html.spec.whatwg.org/multipage/multipage/the-button-element.html#the-con
 https://html.spec.whatwg.org/multipage/multipage/timers.html#timers
 https://html.spec.whatwg.org/multipage/multipage/webappapis.html#atob
 https://html.spec.whatwg.org/multipage/nav-history-apis.html#delta-traverse
+https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigateevent-sourceelement
 https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-navigationhistoryentry-key
 https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-window-stop
 https://html.spec.whatwg.org/multipage/nav-history-apis.html#location-object-navigate
@@ -59952,6 +60014,7 @@ https://insights.fastlylabs.com
 https://instacart.com
 https://instacart.com/
 https://instacart.com/favicon.ico
+https://instacart.com:8443
 https://instagram.com
 https://instagram.com/cnn/
 https://instagram.com/lazarbeamyt
@@ -60394,6 +60457,9 @@ https://issues.chromium.org/issues/568730794
 https://issues.chromium.org/issues/570832596
 https://issues.chromium.org/issues/574825053
 https://issues.chromium.org/issues/575916165
+https://issues.chromium.org/issues/589433700
+https://issues.chromium.org/issues/589800513
+https://issues.chromium.org/issues/589815787
 https://issues.chromium.org/issues/new
 https://issues.chromium.org/issues/new?component=
 https://issues.chromium.org/issues/new?component=1456114&title=Selective%20Permissions%20Intervention%20Breakage:%20%3Cyour%20domain%20here%3E&template=0
@@ -61241,6 +61307,8 @@ https://mail.example.org/2
 https://mail.example.org/3
 https://mail.example.org/some/other/path/
 https://mail.example.org:443
+https://mail.gmail.com
+https://mail.gmail.com/
 https://mail.google.co.jp
 https://mail.google.com
 https://mail.google.com/
@@ -63197,6 +63265,7 @@ https://notfiltered.com/whatever
 https://notfoo.com
 https://notfound.com
 https://notgemini.google.com/
+https://notgmail.com/
 https://notgoogle.com
 https://notgoogle.com/
 https://notgoogle.com/search?udm=50
@@ -63746,6 +63815,7 @@ https://other.example
 https://other.example.com
 https://other.example.com/
 https://other.example.com/*
+https://other.example.com/49146318-7a89-4041-9bcc-36e6b6eeef86
 https://other.example.com/apps/pwa-a/
 https://other.example.com/bar
 https://other.example.com/bar.png
@@ -63756,6 +63826,7 @@ https://other.example.com/example1
 https://other.example.com/foo.html
 https://other.example.com/foo.json
 https://other.example.com/foo.png
+https://other.example.com/index.html
 https://other.example.com/page
 https://other.example.com/page2
 https://other.example.com/path
@@ -63782,6 +63853,7 @@ https://other.example/page.html
 https://other.example/path
 https://other.example/q?a=b
 https://other.example/redirect
+https://other.example/search?q=
 https://other.example/test
 https://other.example/video.mp4
 https://other.extensions/webstore
@@ -63821,6 +63893,7 @@ https://other.test/private.jpg
 https://other.test/public.jpg
 https://other.test/redirect
 https://other.test/request
+https://other.test/subframe.html
 https://other.url
 https://other.url.com
 https://other.website.com/spreadsheets/d
@@ -64590,6 +64663,7 @@ https://provider4.com/captcha/subpage
 https://provider5.com
 https://provider5.com/
 https://provider5.com/page
+https://proxied.example.com/manifest.json
 https://proxy
 https://proxy-v2.com
 https://proxy.com
@@ -64657,8 +64731,10 @@ https://pubdash.ezoic.com/leap)'i
 https://pubdash.ezoic.com/leap/caching
 https://pubdash.ezoic.com/leap/caching)'i
 https://public.dns.iij.jp/dns-query
+https://public.example.com/manifest.json
 https://publicimage.com/image.jpg
 https://publisher.example.com/
+https://publisher.example.org/article
 https://publisher.example/image
 https://publisher.example/script.js
 https://pubmatic.com/
@@ -64930,6 +65006,7 @@ https://redsittalvetoft.pro/
 https://redux.js.org/Errors?code=
 https://redux.js.org/api/store#subscribelistener
 https://redux.js.org/tutorials/fundamentals/part-4-store#creating-a-store-with-enhancers
+https://reentrant%zu.test
 https://referrer.com
 https://referrer.com/
 https://referrer.com/?a
@@ -75503,6 +75580,12 @@ https://second.example.com
 https://second.example.com/
 https://second.example.com/$
 https://second.example.org
+https://second.example.org/account
+https://second.example.org/destination
+https://second.example.org/destination#frag
+https://second.example.org/destination#other
+https://second.example.org/destination#saved
+https://second.example.org/destination#section
 https://second.example/
 https://second.example/?q=%s
 https://second.google.com/
@@ -75694,6 +75777,7 @@ https://shopping.precisdigital.com/%3Fq%3Dflowers&amp;ved=2ahUKEwjsws3Tsaf3AhVHV
 https://shopping.precisdigital.com/?q=flowers
 https://shoppingmeta.com/
 https://short.com/search?q=
+https://shortener.example/abc
 https://shortlist-policy.example.org/
 https://shorturl.at/drFY7
 https://should-block-until-head-received.example.com/
@@ -76329,6 +76413,7 @@ https://staging-private-ai.example.com
 https://staging.example.com/update2/crx
 https://staging.talkgadget.google.com/foo
 https://staging.talkgadget.google.com/hangouts/foo
+https://stale-origin.com
 https://stale.com
 https://stale.example.com
 https://stale.example.com/index.html
@@ -76861,6 +76946,7 @@ https://sub.initiator.example/resource
 https://sub.internal.google.com/doc/123
 https://sub.invalid.com
 https://sub.isolated.com/sw.js
+https://sub.localhost
 https://sub.login.example.com
 https://sub.mail.com/
 https://sub.mail.google.com
@@ -78968,6 +79054,7 @@ https://user:pass@business-staging.gemini.google/side-panel
 https://user:pass@business.gemini.google/side-panel
 https://user:pass@domain/secret.txt
 https://user:pass@example.b.com:1234/foo/bar?x=y#anchor
+https://user:pass@example.com
 https://user:pass@example.com/
 https://user:pass@example.com/#fragment
 https://user:pass@example.com/cached.js#version=1
@@ -79024,6 +79111,7 @@ https://user:password@example.com/index.html#section2
 https://user:password@www.google.com/
 https://user:passworn@example.a.com:1234/foo/x/bar?x=y&p=q#treat
 https://user:pw@different.net:443/foo/bar?potato=baked#baz
+https://user:pw@example.com
 https://user:pw@example.com:443/foo/bar?beans=refried#baz
 https://user:pw@example.com:443/foo/bar?potato=baked#baz
 https://user:pw@example.com:443/foo/bar?potato=baked#frobulate
@@ -79952,6 +80040,7 @@ https://w3c.github.io/webappsec-csp/#grammardef-required-ascii-whitespace
 https://w3c.github.io/webappsec-csp/#initialize-global-object-csp
 https://w3c.github.io/webappsec-csp/#match-url-to-source-expression
 https://w3c.github.io/webappsec-csp/#parse-serialized-policy
+https://w3c.github.io/webappsec-csp/#policy-disposition
 https://w3c.github.io/webappsec-csp/#script-src-pre-request
 https://w3c.github.io/webappsec-csp/#security-inherit-csp
 https://w3c.github.io/webappsec-csp/#should-block-inline
@@ -80693,6 +80782,7 @@ https://wicg.github.io/entries-api/#file-interface
 https://wicg.github.io/geolocation-sensor/
 https://wicg.github.io/iframe-media-pausing/
 https://wicg.github.io/import-maps/#resolve-a-module-specifier
+https://wicg.github.io/input-device-capabilities/
 https://wicg.github.io/largest-contentful-paint/
 https://wicg.github.io/layout-instability/
 https://wicg.github.io/layout-instability/#sec-layout-shift
@@ -81527,6 +81617,8 @@ https://www.domchild.com/with/path
 https://www.domchild2.com/path
 https://www.domparent.com/with/path
 https://www.doodle.com/dark_image.gif
+https://www.doodle.com/logos/dark_doodle_small.png
+https://www.doodle.com/logos/dark_doodle_super_g.png
 https://www.doofinder.com/
 https://www.dotmetrics.net/
 https://www.doubleclick.com
@@ -81681,6 +81773,7 @@ https://www.example.com/a
 https://www.example.com/a.html
 https://www.example.com/a.html')?.filter
 https://www.example.com/a/sw.js
+https://www.example.com/a1
 https://www.example.com/abc
 https://www.example.com/about
 https://www.example.com/account/form/number
@@ -81716,6 +81809,8 @@ https://www.example.com/auth
 https://www.example.com/auth/userinfo.email
 https://www.example.com/b
 https://www.example.com/b.html
+https://www.example.com/b1
+https://www.example.com/b2
 https://www.example.com/banner.png
 https://www.example.com/bar
 https://www.example.com/bar#foo
@@ -81823,6 +81918,7 @@ https://www.example.com/favicon.ico
 https://www.example.com/favicon16.png
 https://www.example.com/file
 https://www.example.com/file.bin
+https://www.example.com/final.js
 https://www.example.com/first
 https://www.example.com/first.png
 https://www.example.com/foo
@@ -81965,6 +82061,7 @@ https://www.example.com/p2
 https://www.example.com/page
 https://www.example.com/page.html
 https://www.example.com/page1
+https://www.example.com/page1#section2
 https://www.example.com/page1.html
 https://www.example.com/page2
 https://www.example.com/page2.html
@@ -82130,6 +82227,7 @@ https://www.example.com/test/foo.html
 https://www.example.com/test/page.html
 https://www.example.com/test/service_worker.js
 https://www.example.com/test/service_worker2.js
+https://www.example.com/test/service_worker_v2.js
 https://www.example.com/test/start
 https://www.example.com/test_image.gif
 https://www.example.com/text
@@ -82222,6 +82320,7 @@ https://www.example.org/2
 https://www.example.org/a
 https://www.example.org/app/
 https://www.example.org/app/PREFIX_
+https://www.example.org/article
 https://www.example.org/b
 https://www.example.org/bar
 https://www.example.org/direct_ssl
@@ -83066,7 +83165,11 @@ https://www.google.com/key
 https://www.google.com/launch.html
 https://www.google.com/logo.png
 https://www.google.com/logos/dark_doodle.png
+https://www.google.com/logos/dark_small.png
+https://www.google.com/logos/dark_super_g.png
 https://www.google.com/logos/doodle.png
+https://www.google.com/logos/small.png
+https://www.google.com/logos/super_g.png
 https://www.google.com/mail
 https://www.google.com/managed
 https://www.google.com/maps
@@ -83234,11 +83337,13 @@ https://www.google.com/search?q=apples&udm=28
 https://www.google.com/search?q=asdf
 https://www.google.com/search?q=bar
 https://www.google.com/search?q=bar&num=1
+https://www.google.com/search?q=bridge+history&ctxsl_trans=1&aep=1
 https://www.google.com/search?q=cat
 https://www.google.com/search?q=cats
 https://www.google.com/search?q=cats&tbm=isch
 https://www.google.com/search?q=chicken
 https://www.google.com/search?q=chromium+base+strings+performance
+https://www.google.com/search?q=closing+tab
 https://www.google.com/search?q=coffee
 https://www.google.com/search?q=compare+headphones
 https://www.google.com/search?q=computers
@@ -83250,7 +83355,10 @@ https://www.google.com/search?q=docs.google.com
 https://www.google.com/search?q=dog
 https://www.google.com/search?q=dogs
 https://www.google.com/search?q=dogs&hl=en&tbm=isch&source=hp&biw=738&bih=893&ei=_ER4YPD6D4zka4u2t8gM&oq=dogs&gs_lcp=CgNpbWcQAzICCAAyBQgAELEDMgUIABCxAzICCAAyBQgAELEDMgUIABCxAzIFCAAQsQMyAggAMgUIABCxAzIFCAAQsQM6CAgAELEDEIMBOgQIABADUI4QWOISYPsTaABwAHgAgAEiiAFxkgEBNJgBAKABAaoBC2d3cy13aXotaW1n&sclient=img&ved=0ahUKEwjw6IjVsoDwAhUM8hoKHQvbDckQ4dUDCAc&uact=5
+https://www.google.com/search?q=empty+url+fallback
 https://www.google.com/search?q=extracted%20query
+https://www.google.com/search?q=fallback+in+tab
+https://www.google.com/search?q=first
 https://www.google.com/search?q=first+query&udm=50
 https://www.google.com/search?q=flower
 https://www.google.com/search?q=flower&hl=en
@@ -83302,6 +83410,7 @@ https://www.google.com/search?q=history_query&udm=50
 https://www.google.com/search?q=host_test&gsc=2&hl=en&cs=
 https://www.google.com/search?q=how+do+tides+work
 https://www.google.com/search?q=how+do+tides+work&ictfc=1
+https://www.google.com/search?q=ineligible
 https://www.google.com/search?q=initial&authuser=1
 https://www.google.com/search?q=initial_query&udm=50
 https://www.google.com/search?q=intranet
@@ -83315,7 +83424,10 @@ https://www.google.com/search?q=maps&valid=true
 https://www.google.com/search?q=news&hl=en
 https://www.google.com/search?q=oranges&gsc=2&hl=en-US
 https://www.google.com/search?q=page1&udm=50
+https://www.google.com/search?q=page1+summary
 https://www.google.com/search?q=page2&udm=50
+https://www.google.com/search?q=plain+search
+https://www.google.com/search?q=policy+disabled
 https://www.google.com/search?q=pony&
 https://www.google.com/search?q=potato
 https://www.google.com/search?q=potatoes
@@ -83341,6 +83453,8 @@ https://www.google.com/search?q=something
 https://www.google.com/search?q=srp+query
 https://www.google.com/search?q=standard+web
 https://www.google.com/search?q=suggestion
+https://www.google.com/search?q=summary
+https://www.google.com/search?q=switched+tab
 https://www.google.com/search?q=tab_test
 https://www.google.com/search?q=test
 https://www.google.com/search?q=test#hash
@@ -83417,12 +83531,18 @@ https://www.google.com/search?udm=50&q=&mstk=test
 https://www.google.com/search?udm=50&q=Title+1&mtid=thread1
 https://www.google.com/search?udm=50&q=Title+2&mtid=thread2
 https://www.google.com/search?udm=50&q=a
+https://www.google.com/search?udm=50&q=bridge+history
 https://www.google.com/search?udm=50&q=cats
+https://www.google.com/search?udm=50&q=closing+tab
+https://www.google.com/search?udm=50&q=first
 https://www.google.com/search?udm=50&q=hello
 https://www.google.com/search?udm=50&q=hello&mtid=thread_1&mstk=turn_2
 https://www.google.com/search?udm=50&q=hello&mtid=thread_1&mstk=turn_3
 https://www.google.com/search?udm=50&q=lens&source=chrome.crn.tbic
+https://www.google.com/search?udm=50&q=page1+summary
 https://www.google.com/search?udm=50&q=query
+https://www.google.com/search?udm=50&q=second
+https://www.google.com/search?udm=50&q=summary
 https://www.google.com/search?udm=50&q=test
 https://www.google.com/search?udm=50&q=test&cs=0&gsc=2&hl=en
 https://www.google.com/search?udm=50&q=test&mstk=
@@ -85148,6 +85268,7 @@ https://www.searchurl.com/search?q=somequery
 https://www.seas.harvard.edu/courses/cs252/2011sp/slides/Lec02-Dataflow.pdf
 https://www.secg.org/SEC2-Ver-1.0.pdf
 https://www.secg.org/sec2-v2.pdf
+https://www.second.example.org/intermediate
 https://www.secondary.com:443
 https://www.secure.com
 https://www.securegfm.com/
