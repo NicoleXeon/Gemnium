@@ -4,6 +4,9 @@ set -euo pipefail
 DURATION=45
 IF_NAME=""
 PHONE_MAC=""
+PKG="com.gemnium.browser"
+ADB_SERIAL=""
+MANUAL=0
 REDACT=0
 
 usage() {
@@ -12,14 +15,17 @@ Usage: $(basename "$0") [options] [capture_seconds]
 
 Captures an idle Android baseline and a cold-start Gemnium packet trace over a
 local Wi-Fi hotspot, then diffs DNS queries, TLS/QUIC SNI hostnames, and
-outbound endpoints.
+outbound endpoints. Uses ADB automatically when a device is attached.
 
 Options:
-  -i <iface>    Wi-Fi hotspot interface (default: auto-detect via nmcli)
-  -m <mac>      Target device MAC address (default: auto-detect via ARP/DHCP)
-  -d <seconds>  Capture duration per phase, >= 10 (default: 45)
-  --redact      Mask device MAC and IP in the generated audit-report.txt
-  -h, --help    Show this help message
+  -i, --interface <iface>   Wi-Fi hotspot interface (default: auto-detect via nmcli)
+  -m, --mac <mac>           Target device MAC address (default: auto-detect via ARP/DHCP)
+  -d, --duration <seconds>  Capture duration per phase, >= 10 (default: 45)
+  -p, --package <pkg>       Android package name (default: com.gemnium.browser)
+  -s, --serial <serial>     ADB device serial (default: auto-detect, prefers USB)
+      --manual              Force manual prompts instead of ADB automation
+      --redact              Mask device MAC and IP in the generated audit-report.txt
+  -h, --help                Show this help message
 EOF
 }
 
@@ -36,6 +42,18 @@ while [[ $# -gt 0 ]]; do
         -d|--duration)
             DURATION="${2:-}"
             shift 2
+            ;;
+        -p|--package)
+            PKG="${2:-}"
+            shift 2
+            ;;
+        -s|--serial)
+            ADB_SERIAL="${2:-}"
+            shift 2
+            ;;
+        --manual)
+            MANUAL=1
+            shift
             ;;
         --redact)
             REDACT=1
@@ -68,6 +86,35 @@ for cmd in tcpdump ip awk; do
         exit 1
     fi
 done
+
+USE_ADB=0
+ADB_WIFI_PORT=""
+if [[ "$MANUAL" -eq 0 ]] && command -v adb >/dev/null 2>&1; then
+    if [[ -z "$ADB_SERIAL" ]]; then
+        mapfile -t ADB_DEVICES < <(adb devices | awk 'NR>1 && $2=="device" {print $1}')
+        for dev in "${ADB_DEVICES[@]}"; do
+            if [[ "$dev" != *:* ]]; then
+                ADB_SERIAL="$dev"
+                break
+            fi
+        done
+        if [[ -z "$ADB_SERIAL" ]] && [[ "${#ADB_DEVICES[@]}" -gt 0 ]]; then
+            ADB_SERIAL="${ADB_DEVICES[0]}"
+        fi
+    fi
+
+    if [[ -n "$ADB_SERIAL" ]]; then
+        if adb -s "$ADB_SERIAL" shell pm path "$PKG" >/dev/null 2>&1; then
+            USE_ADB=1
+            if [[ "$ADB_SERIAL" =~ ^([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+):([0-9]+)$ ]]; then
+                ADB_WIFI_PORT="${BASH_REMATCH[2]}"
+                echo "[!] Wireless ADB detected ($ADB_SERIAL). USB ADB is cleaner so ADB packets stay off the Wi-Fi trace."
+            fi
+        else
+            echo "[!] ADB device '$ADB_SERIAL' found, but '$PKG' is not installed on it; falling back to manual mode."
+        fi
+    fi
+fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT_DIR="$HOME/gemnium-audit-$STAMP"
@@ -136,15 +183,41 @@ if [[ ! "$PHONE_MAC" =~ ^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$ ]]; then
     exit 1
 fi
 
+adb_stop_pkg() {
+    adb -s "$ADB_SERIAL" shell am force-stop "$PKG" >/dev/null
+}
+
+adb_launch_pkg() {
+    local activity
+    activity=$(adb -s "$ADB_SERIAL" shell cmd package resolve-activity --brief "$PKG" 2>/dev/null | tr -d '\r' | tail -n 1)
+    if [[ "$activity" == */* ]]; then
+        adb -s "$ADB_SERIAL" shell am start -n "$activity" >/dev/null
+    else
+        adb -s "$ADB_SERIAL" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+    fi
+}
+
 echo "[+] Locked onto device on $IF_NAME: IP=$PHONE_IP  MAC=$PHONE_MAC"
+if [[ "$USE_ADB" -eq 1 ]]; then
+    echo "[+] ADB automation enabled: serial=$ADB_SERIAL  package=$PKG"
+else
+    echo "[*] ADB device not detected; running in manual prompt mode."
+fi
 mkdir -p "$OUT_DIR"
 
 echo
 echo "================================================================"
 echo " STEP 1 OF 2: IDLE BASELINE (${DURATION}s)"
-echo " Make sure Gemnium is FORCE-STOPPED / CLOSED on the device."
-echo "================================================================"
-read -r -p "Press ENTER to start baseline capture..."
+if [[ "$USE_ADB" -eq 1 ]]; then
+    echo " Force-stopping $PKG via ADB and settling for 2s..."
+    echo "================================================================"
+    adb_stop_pkg
+    sleep 2
+else
+    echo " Make sure Gemnium is FORCE-STOPPED / CLOSED on the device."
+    echo "================================================================"
+    read -r -p "Press ENTER to start baseline capture..."
+fi
 
 sudo timeout -s INT "$DURATION" tcpdump -i "$IF_NAME" -U -s 0 -w "$TMP_BASE" "ether host $PHONE_MAC" &
 CAP_PID=$!
@@ -164,22 +237,34 @@ echo "[+] Baseline saved to $OUT_DIR/baseline.pcap"
 echo
 echo "================================================================"
 echo " STEP 2 OF 2: GEMNIUM COLD START (${DURATION}s)"
-echo " Keep Gemnium CLOSED until the capture arms in 2 seconds."
-echo "================================================================"
-read -r -p "Press ENTER to arm cold-start capture..."
+if [[ "$USE_ADB" -eq 1 ]]; then
+    echo " Arming capture, then cold-launching $PKG via ADB..."
+    echo "================================================================"
+    adb_stop_pkg
+    sleep 1
+    sudo timeout -s INT "$DURATION" tcpdump -i "$IF_NAME" -U -s 0 -w "$TMP_COLD" "ether host $PHONE_MAC" &
+    CAP_PID=$!
+    sleep 1.5
+    echo "[*] Launching $PKG now and capturing for ${DURATION}s..."
+    adb_launch_pkg
+else
+    echo " Keep Gemnium CLOSED until the capture arms in 2 seconds."
+    echo "================================================================"
+    read -r -p "Press ENTER to arm cold-start capture..."
 
-sudo timeout -s INT "$DURATION" tcpdump -i "$IF_NAME" -U -s 0 -w "$TMP_COLD" "ether host $PHONE_MAC" &
-CAP_PID=$!
-sleep 1.5
+    sudo timeout -s INT "$DURATION" tcpdump -i "$IF_NAME" -U -s 0 -w "$TMP_COLD" "ether host $PHONE_MAC" &
+    CAP_PID=$!
+    sleep 1.5
 
-printf '\a'
-echo
-echo "****************************************************************"
-echo "  >>> OPEN GEMNIUM ON THE DEVICE RIGHT NOW! <<<"
-echo "  Let it settle on the blank New Tab Page. Do NOT browse."
-echo "  Capturing for ${DURATION}s..."
-echo "****************************************************************"
-echo
+    printf '\a'
+    echo
+    echo "****************************************************************"
+    echo "  >>> OPEN GEMNIUM ON THE DEVICE RIGHT NOW! <<<"
+    echo "  Let it settle on the blank New Tab Page. Do NOT browse."
+    echo "  Capturing for ${DURATION}s..."
+    echo "****************************************************************"
+    echo
+fi
 
 wait "$CAP_PID" || true
 
@@ -215,7 +300,7 @@ if command -v tshark >/dev/null 2>&1; then
 
     {
         echo "=== GEMNIUM COLD-START NETWORK AUDIT ($STAMP) ==="
-        echo "Interface: $IF_NAME | Device IP: $DISP_IP | Device MAC: $DISP_MAC | Window: ${DURATION}s"
+        echo "Interface: $IF_NAME | Device IP: $DISP_IP | Device MAC: $DISP_MAC | Window: ${DURATION}s | Mode: $([[ "$USE_ADB" -eq 1 ]] && echo "ADB ($ADB_SERIAL)" || echo "Manual")"
         echo
         echo "--- [0] GOOGLE / TELEMETRY DOMAIN CHECK ---"
         if grep -E '(^|\.)(google\.com|googleapis\.com|gstatic\.com|gvt1\.com|gvt2\.com|doubleclick\.net)$' "$OUT_DIR/domains-new-in-gemnium.txt"; then
@@ -247,7 +332,11 @@ if command -v tshark >/dev/null 2>&1; then
         echo
         echo "--- [4] OUTBOUND IP:PORT ENDPOINTS DURING GEMNIUM CAPTURE ---"
         if [[ "$PHONE_IP" != "unknown" ]]; then
-            tshark -r "$OUT_DIR/coldstart.pcap" -Y "ip.src == $PHONE_IP && (tcp.flags.syn == 1 && tcp.flags.ack == 0 || udp)" \
+            ENDPOINT_FILTER="ip.src == $PHONE_IP && (tcp.flags.syn == 1 && tcp.flags.ack == 0 || udp)"
+            if [[ -n "$ADB_WIFI_PORT" ]]; then
+                ENDPOINT_FILTER="$ENDPOINT_FILTER && tcp.port != $ADB_WIFI_PORT"
+            fi
+            tshark -r "$OUT_DIR/coldstart.pcap" -Y "$ENDPOINT_FILTER" \
                 -T fields -e ip.dst -e tcp.dstport -e udp.dstport 2>/dev/null \
                 | awk '{port = ($2 != "" ? "TCP/"$2 : "UDP/"$3); print $1, port}' \
                 | sort -u

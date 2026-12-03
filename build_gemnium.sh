@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CHROMIUM_TAG="159.0.8154.33"
-GEMNIUM_REVISION="-r5"
+CHROMIUM_TAG="159.0.8154.58"
+GEMNIUM_REVISION=""
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
 CONTAINER_NAME="gemnium-builder"
