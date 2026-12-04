@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icons/Gemnium_Logo512.png" alt="Gemnium Logo" width="512" height="512" />
+  <img src="icons/Gemnium_Logo512.png" alt="Gemnium Logo" width="256" height="256" />
 </p>
 
 # Gemnium Browser
@@ -8,13 +8,17 @@ Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android 
 
 Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
 
-## Philosophy
 
+## Philosophy
 Gemnium is built around a simple rule: **a browser should be something you can actually use every day without it getting in your way, while keeping Google telemetry strictly at bay.**
 
 Aggressive privacy forks often pile on hundreds of brittle C++ patches that lag months behind upstream security releases, break desktop add-ons, or cause random crashes on real-world sites. Gemnium takes the opposite approach: stay close to upstream Chromium's current stable milestone, keep the patchset surgical and transparent, let modern Manifest V3 extensions work out of the box, and strip out Google's background services, trackers, and phone-home endpoints so the browser stays fast, reliable, and quiet on the wire.
 
 Because long-term maintainability comes first, **issues and pull requests asking to add new UI elements, built-in adblockers, or bespoke features to the C++ or Java codebase will be closed without merging.** If you want extra functionality, install a Manifest V3 extension or write a lightweight one yourself. Keeping customization in sandboxed JavaScript means a single **Clear storage** tap brings the browser right back to stock without bloating the core engine. If you want a heavily modified Chromium build, you are welcome to clone this repository, apply your own patches, and publish your own fork. Bug reports, upstream rebase fixes, and telemetry regression catches are always welcome.
+
+**Who This Is For (And Who Should Walk Away):** Gemnium is built for _tech-savvy_ people who care about software freedom, network hygiene, and keeping their browsing data off third-party telemetry servers. We stay current with upstream security patches, and we rip out Google/Firebase/AdServices baggage and cloud Safe Browsing lookups so your activity isn't being shipped out to external servers for profiling and data harvesting.
+  
+But the internet is a hostile place, and stripping out cloud reputation checks changes the risk profile. Gemnium isn't designed to hold your hand or act as a safety net for careless browsing. If you don't know what you're doing on the internet, stick to a mainstream browser that provides those guardrails by default. If you do know your way around and want a lean, de-Googled Chromium build under your own control and that doesn't phone home, welcome aboard.
 
 ## Key Features
 
@@ -192,6 +196,7 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~Connectivity Check Audit (`v159-r4`):** Verified zero background Google traffic on cold start via `tools/audit_gemnium.sh` (`tcpdump` + `tshark`).~~
 - ~~Manifest Hardening & Tracker Audit (`v159-r5`):** Stripped residual `c2dm`, `C2D_MESSAGE`, `CURRENT_ACCOUNT_ACCESS`, AdServices, AICore, and Firebase AAR manifest entries via `tools:node="remove"`, verified with `apksigner` and `exodus-standalone` (0 trackers), and added BSD-3-Clause `LICENSE` and Fastlane metadata.~~
 - ~~Automated Supply-Chain & Endpoint Build Gates (`v159-r5+`):** Added pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) wired directly into `build_gemnium.sh`.~~
+- **Consolidate Patchset by Functional Area:** Regroup the current chronological `01`–`07` patches into logical functional units (GPU/hardware fixes, desktop extension support, branding/About UI, de-Googled Settings/Sign-in UI, and background service/endpoint stripping) to simplify upstream milestone rebases.
 - **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements
