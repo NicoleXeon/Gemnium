@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CHROMIUM_TAG="159.0.8154.58"
-GEMNIUM_REVISION=""
+GEMNIUM_REVISION="-r1"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
 CONTAINER_NAME="gemnium-builder"
@@ -405,6 +405,8 @@ ffmpeg_branding = "Chrome"
 proprietary_codecs = true
 disable_fieldtrial_testing_config = true
 enable_reporting = false
+enable_arcore = false
+enable_cardboard = false
 use_clang_modules = false
 use_siso = true
 cc_wrapper = "ccache"
