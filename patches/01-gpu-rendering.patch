@@ -1,7 +1,8 @@
+diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
+index ff54991198..ee4e8f191c 100644
 --- a/chrome/browser/chrome_browser_field_trials.cc
 +++ b/chrome/browser/chrome_browser_field_trials.cc
-@@ -226,8 +226,6 @@
-   // Enable ANGLE/Vulkan features.
+@@ -228,8 +228,6 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
    // TODO (crbug.com//376280554): Enable these features with runtime checks
    // instead.
    feature_overrides.EnableFeature(::features::kSkipVulkanBlocklist);
@@ -9,3 +10,4 @@
 -  feature_overrides.EnableFeature(::features::kVulkanFromANGLE);
    feature_overrides.EnableFeature(
        ::features::kDefaultPassthroughCommandDecoder);
+ 
