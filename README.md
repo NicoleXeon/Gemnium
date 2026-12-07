@@ -23,12 +23,13 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
 ## Key Features
 
 - **Blazing Fast & Lean:** Strips unnecessary Google account/sync overhead and field trial bloat so cold launches and page loads feel snappy and responsive compared to stock browser bloat.
-- **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu.
-- **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points (`02-disable-google-signin.patch`), removes dead Autofill with Google UI and subpage entries (`05-degoogle-settings.patch`), and disables field trial configs and reporting at build time.
+- **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
+- **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
+- **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
 - **Clean Manifest & Zero Trackers (`-r5`):** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
 - **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
 - **Third-Party Autofill Support:** Works cleanly with Android Autofill providers such as Bitwarden and self-hosted Vaultwarden instances (for increased privacy).
-- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround (`01-fix-adreno-vulkan.patch`) for Qualcomm Adreno devices.
+- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround (`01-gpu-rendering.patch`) for Qualcomm Adreno devices.
 - **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with `ccache` integration and shallow tag sync.
 
 ## Screenshots
@@ -52,13 +53,13 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
 
 ## Patchset Overview
 
-- `01-fix-adreno-vulkan.patch`: Resolves rendering glitches on Adreno GPUs.
-- `02-disable-google-signin.patch`: Removes Google account sign-in and sync UI hooks.
-- `03-fix-extensions-menu.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
-- `04-gemnium-branding.patch`: Sets Gemnium package branding and launcher resources.
-- `05-degoogle-settings.patch`: Forces platform autofill, hides the dead Autofill with Google option and subpage entry, and strips telemetry/privacy links from settings.
-- `06-about-gemnium.patch`: Adds the attribution card and repository link to `AboutChromeSettings`.
-- `07-disable-background-services.patch`: Disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, and password leak detection) and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
+The patchset is organized by functional area in `patches/` and applied in order during build:
+
+- `01-gpu-rendering.patch`: Resolves rendering glitches on Adreno GPUs by disabling ANGLE/Vulkan feature overrides.
+- `02-degoogle.patch`: Removes Google account sign-in and sync UI hooks, forces platform autofill, hides the dead Autofill with Google option and subpage entry, strips telemetry/privacy links from settings, disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, and password leak detection), and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
+- `03-branding.patch`: Sets Gemnium package branding, widget titles, and adaptive launcher icon resources, and adds the attribution card and repository link to `AboutChromeSettings`.
+- `04-extensions-ui.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
+- `05-bookmarks-import-export.patch`: Adds native HTML bookmark import and export to the Bookmark Manager menu via Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` and `ACTION_CREATE_DOCUMENT`), backed by Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer`.
 
 ## Build Prerequisites
 
@@ -95,13 +96,13 @@ To prevent upstream Chromium milestone bumps (such as `v160+`) from silently int
 ### What Each Tool Does
 
 1. **`tools/audit_endpoints.py` (Pre-Build Source Endpoint Gatekeeper):**
-   - Strips C/C++/Java/JS, Python/GN, and XML/HTML comments across source, build, resource, and manifest files (ignoring test trees and standard W3C/Android XML schema namespaces) and extracts every live `http://`, `https://`, `ws://`, and `wss://` URL.
-   - Compares the sorted catalog against `endpoint.txt` and writes a `URL -> file:line` lookup map to `endpoint_detail.txt`.
-   - **Hard Gate:** If even one new uncatalogued URL appears in the patched source tree, `audit_endpoints.py` prints the exact `file:line` offenders, prints step-by-step remediation commands, and **halts compilation (`exit 1`) before Ninja runs**.
+  - Strips C/C++/Java/JS, Python/GN, and XML/HTML comments across source, build, resource, and manifest files (ignoring test trees and standard W3C/Android XML schema namespaces) and extracts every live `http://`, `https://`, `ws://`, and `wss://` URL.
+  - Compares the sorted catalog against `endpoint.txt` and writes a `URL -> file:line` lookup map to `endpoint_detail.txt`.
+  - **Hard Gate:** If even one new uncatalogued URL appears in the patched source tree, `audit_endpoints.py` prints the exact `file:line` offenders, prints step-by-step remediation commands, and **halts compilation (`exit 1`) before Ninja runs**.
 2. **`tools/audit_apk.py` (Post-Build Compiled APK X-Ray Gatekeeper):**
-   - Runs unconditionally after `autoninja` finishes and before `ChromePublic.apk` is copied to `releases/`.
-   - Inspects the compiled APK archive directly (using Python's standard library, with zero external SDK dependencies): hashes every bundled `lib/arm64-v8a/*.so`, parses every `classes*.dex` string table to extract all Java/Kotlin package namespaces, and extracts every embedded URL inside native libraries, DEX bytecode, and packaged XML/JSON/JS assets.
-   - **Hard Gate:** Compares against `apk_baseline.txt` and **aborts release export (`exit 1`)** if any new `.so` library, new DEX package prefix (flagging `google` or `firebase` namespaces), or new embedded URL appears inside the compiled binary, catching payloads hidden inside prebuilt `.aar` or `.jar` blobs that static source regexes cannot see without cluttering git with host-toolchain hashes.
+  - Runs unconditionally after `autoninja` finishes and before `ChromePublic.apk` is copied to `releases/`.
+  - Inspects the compiled APK archive directly (using Python's standard library, with zero external SDK dependencies): hashes every bundled `lib/arm64-v8a/*.so`, parses every `classes*.dex` string table to extract all Java/Kotlin package namespaces, and extracts every embedded URL inside native libraries, DEX bytecode, and packaged XML/JSON/JS assets.
+  - **Hard Gate:** Compares against `apk_baseline.txt` and **aborts release export (`exit 1`)** if any new `.so` library, new DEX package prefix (flagging `google` or `firebase` namespaces), or new embedded URL appears inside the compiled binary, catching payloads hidden inside prebuilt `.aar` or `.jar` blobs that static source regexes cannot see without cluttering git with host-toolchain hashes.
 
 ### How to Operate & Triage
 
@@ -114,7 +115,7 @@ To prevent upstream Chromium milestone bumps (such as `v160+`) from silently int
     ```bash
     cd chromium/src && gn path out/Release //chrome/android:chrome_public_apk <target>
     ```
-  - Strip unwanted dependencies or endpoints via a new `.patch` file in `patches/` and re-run `./build_gemnium.sh`.
+- Strip unwanted dependencies or endpoints via a new `.patch` file in `patches/` and re-run `./build_gemnium.sh`.
 - **Accepting Reviewed Changes into Git Baselines:**
   - Whenever an audit halts and you have verified the additions are harmless, refresh the corresponding baseline with `--update` and commit it:
     ```bash
@@ -128,8 +129,8 @@ To prevent upstream Chromium milestone bumps (such as `v160+`) from silently int
 
 Rather than relying on build flags alone, every Gemnium release is audited both statically and at the packet level:
 
-* **Static Binary & Manifest Hardening:** The merged `AndroidManifest.xml` is stripped of residual Google, Firebase, AdServices, and AICore permissions and components, signed with APK Signature Scheme v2 (`apksigner`), diffed against `apk_baseline.txt` (`tools/audit_apk.py`) to block unexpected `.so` libraries, DEX packages, or embedded URLs, and verified with `exodus-standalone` (0 trackers).
-* **Live Wire Packet Audit (`tools/audit_gemnium.sh`):** Empirically verified at the link layer using a reproducible bash harness built around `tcpdump`, `tshark`, NetworkManager Wi-Fi hotspot isolation, and USB ADB automation.
+- **Static Binary & Manifest Hardening:** The merged `AndroidManifest.xml` is stripped of residual Google, Firebase, AdServices, and AICore permissions and components, signed with APK Signature Scheme v2 (`apksigner`), diffed against `apk_baseline.txt` (`tools/audit_apk.py`) to block unexpected `.so` libraries, DEX packages, or embedded URLs, and verified with `exodus-standalone` (0 trackers).
+- **Live Wire Packet Audit (`tools/audit_gemnium.sh`):** Empirically verified at the link layer using a reproducible bash harness built around `tcpdump`, `tshark`, NetworkManager Wi-Fi hotspot isolation, and USB ADB automation.
 
 ### How `tools/audit_gemnium.sh` Works
 
@@ -191,12 +192,13 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 
 ## Roadmap / TODO
 
-- ~~Custom Release Key Signing (`v159+`):** Dedicated release keystore signing is now wired in via `signing.env` and `build_gemnium.sh` so builds use a consistent release signature rather than a debug key.~~
-- ~~Full De-Googling & Endpoint Eradication (`v159-r4`):** Stripped Google sign-in, sync, Google Services UI, dead Autofill/Passwords UI, Safety Check update/Safe Browsing cards, Safe Browsing + GMS bridges, Android Omaha update scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Google Private Prefetch Proxy, and password breach checks.~~
-- ~~Connectivity Check Audit (`v159-r4`):** Verified zero background Google traffic on cold start via `tools/audit_gemnium.sh` (`tcpdump` + `tshark`).~~
-- ~~Manifest Hardening & Tracker Audit (`v159-r5`):** Stripped residual `c2dm`, `C2D_MESSAGE`, `CURRENT_ACCOUNT_ACCESS`, AdServices, AICore, and Firebase AAR manifest entries via `tools:node="remove"`, verified with `apksigner` and `exodus-standalone` (0 trackers), and added BSD-3-Clause `LICENSE` and Fastlane metadata.~~
-- ~~Automated Supply-Chain & Endpoint Build Gates (`v159-r5+`):** Added pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) wired directly into `build_gemnium.sh`.~~
-- **Consolidate Patchset by Functional Area:** Regroup the current chronological `01`–`07` patches into logical functional units (GPU/hardware fixes, desktop extension support, branding/About UI, de-Googled Settings/Sign-in UI, and background service/endpoint stripping) to simplify upstream milestone rebases.
+- ~~**Custom Release Key Signing (`v159+`):** Dedicated release keystore signing is now wired in via `signing.env` and `build_gemnium.sh` so builds use a consistent release signature rather than a debug key.~~
+- ~~**Full De-Googling & Endpoint Eradication (`v159-r4`):** Stripped Google sign-in, sync, Google Services UI, dead Autofill/Passwords UI, Safety Check update/Safe Browsing cards, Safe Browsing + GMS bridges, Android Omaha update scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Google Private Prefetch Proxy, and password breach checks.~~
+- ~~**Connectivity Check Audit (`v159-r4`):** Verified zero background Google traffic on cold start via `tools/audit_gemnium.sh` (`tcpdump` + `tshark`).~~
+- ~~**Manifest Hardening & Tracker Audit (`v159-r5`):** Stripped residual `c2dm`, `C2D_MESSAGE`, `CURRENT_ACCOUNT_ACCESS`, AdServices, AICore, and Firebase AAR manifest entries via `tools:node="remove"`, verified with `apksigner` and `exodus-standalone` (0 trackers), and added BSD-3-Clause `LICENSE` and Fastlane metadata.~~
+- ~~**Automated Supply-Chain & Endpoint Build Gates (`v159-r5+`):** Added pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) wired directly into `build_gemnium.sh`.~~
+- ~~**Consolidate Patchset by Functional Area (`159.0.8154.58-r2`):** Regrouped the chronological `01` through `07` patches into logical functional units (`01-gpu-rendering` through `05-bookmarks-import-export`) to simplify upstream milestone rebases.~~
+- ~~**Native HTML Bookmark Import & Export (`159.0.8154.58-r2`):** Wired Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer` into the Android Bookmark Manager overflow menu via Storage Access Framework file pickers.~~
 - **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements
