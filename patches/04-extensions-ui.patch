@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/res/values/ids.xml b/chrome/android/java/res/values/ids.xml
-index 368476ee3d..8b47062c2b 100644
+index 7714c85f7e..a804e1f436 100644
 --- a/chrome/android/java/res/values/ids.xml
 +++ b/chrome/android/java/res/values/ids.xml
-@@ -230,6 +230,7 @@ found in the LICENSE file.
+@@ -233,6 +233,7 @@ found in the LICENSE file.
      <item type="id" name="downloads_menu_id" />
      <item type="id" name="duplicate_tab_menu_id" />
      <item type="id" name="enable_price_tracking_menu_id" />
@@ -159,10 +159,10 @@ index e9e78b6f79..ccc1c1132e 100644
              BookmarkId bookmarkId = model.get(AppMenuBookmarkItemProperties.BOOKMARK_ID);
              assert bookmarkId != null;
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-index b1da848800..6a763b7d32 100644
+index e989c8971a..adc8c1dba9 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedAppMenuPropertiesDelegate.java
-@@ -580,6 +580,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
+@@ -584,6 +584,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
              AppMenuItemUtils.maybeAddDividerLine(modelList, R.id.divider_line_id);
              modelList.add(buildDefaultBrowserPromoItem());
          }
@@ -172,7 +172,7 @@ index b1da848800..6a763b7d32 100644
      }
  
      private void populatePageModeMenuWithSubmenus(
-@@ -771,6 +774,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
+@@ -778,6 +781,9 @@ public class TabbedAppMenuPropertiesDelegate extends AppMenuPropertiesDelegateIm
              AppMenuItemUtils.maybeAddDividerLine(modelList, R.id.divider_line_id);
              modelList.add(buildDefaultBrowserPromoItem());
          }
@@ -195,6 +195,19 @@ index 4de5939da4..67e362b878 100644
                                                          contextMenuPopulatorFactory,
                                                          selectionDropdownMenuDelegate,
                                                          mTabModelSelector,
+diff --git a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
+index d26cb84ce4..72fac1d93b 100644
+--- a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
++++ b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
+@@ -35,7 +35,7 @@ namespace {
+ // The minimum and maximum sizes for the extension popup.
+ // https://developer.chrome.com/docs/extensions/reference/api/action#popup
+ constexpr gfx::Size kMinSize = {25, 25};
+-constexpr gfx::Size kMaxSize = {800, 600};
++constexpr gfx::Size kMaxSize = {800, 1200};
+ 
+ }  // namespace
+ 
 diff --git a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml b/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml
 index 9e1f21d5a0..ebd5134307 100644
 --- a/chrome/browser/ui/android/toolbar/java/res/layout/toolbar_phone.xml
@@ -294,6 +307,82 @@ index da03f2af98..50dc2ccaf5 100644
                          actionId,
                          contents,
                          mContextMenuPopulatorFactory,
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+index 157f6a21a9..33baefd328 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
+@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.toolbar.extensions;
+ import android.app.Activity;
+ import android.content.res.Resources;
+ import android.graphics.Color;
++import android.graphics.Rect;
+ import android.graphics.drawable.ColorDrawable;
+ import android.os.Build;
+ import android.view.KeyEvent;
+@@ -30,6 +31,7 @@ import org.chromium.components.thinwebview.ThinWebViewAttachParams;
+ import org.chromium.components.thinwebview.ThinWebViewConstraints;
+ import org.chromium.components.thinwebview.ThinWebViewFactory;
+ import org.chromium.components.thinwebview.internal.ThinWebViewContextMenuItemDelegate;
++import org.chromium.content_public.browser.HostZoomMap;
+ import org.chromium.content_public.browser.WebContents;
+ import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
+ import org.chromium.ui.base.ActivityWindowAndroid;
+@@ -78,6 +80,7 @@ class ExtensionActionPopup implements Destroyable {
+ 
+     private final TabModelSelector mTabModelSelector;
+     private final Callback<@Nullable Tab> mCurrentTabObserver;
++    private float mAppliedZoomScale = 1.0f;
+ 
+     /**
+      * Constructs an ExtensionActionPopup.
+@@ -196,6 +199,13 @@ class ExtensionActionPopup implements Destroyable {
+     @Override
+     public void destroy() {
+         mTabModelSelector.getCurrentTabSupplier().removeObserver(mCurrentTabObserver);
++        if (mAppliedZoomScale != 1.0f) {
++            WebContents webContents = mContents.getWebContents();
++            if (!webContents.isDestroyed()) {
++                HostZoomMap.setZoomLevel(webContents, 0.0);
++            }
++            mAppliedZoomScale = 1.0f;
++        }
+         mPopupWindow.dismiss();
+         mThinWebView.destroy();
+         mPopupWindowAndroid.destroy();
+@@ -233,11 +243,30 @@ class ExtensionActionPopup implements Destroyable {
+             int targetWidthPx = ViewUtils.dpToPx(mActivity, width);
+             int targetHeightPx = ViewUtils.dpToPx(mActivity, height);
+ 
+-            View decorView = mActivity.getWindow().getDecorView();
+-            int maxAvailableWidthPx = decorView.getWidth();
+-            int maxAvailableHeightPx = decorView.getHeight();
++            Rect visibleFrame = new Rect();
++            mActivity.getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
++            int maxAvailableWidthPx = visibleFrame.width();
++            int maxAvailableHeightPx = visibleFrame.height();
+ 
+             if (maxAvailableWidthPx > 0) {
++                float unscaledWidthPx = targetWidthPx / mAppliedZoomScale;
++                float desiredScale = 1.0f;
++                if (unscaledWidthPx > maxAvailableWidthPx) {
++                    desiredScale = Math.max(0.5f, (float) maxAvailableWidthPx / unscaledWidthPx);
++                }
++                if (Math.abs(desiredScale - mAppliedZoomScale) > 0.015f) {
++                    WebContents webContents = mContents.getWebContents();
++                    if (!webContents.isDestroyed()) {
++                        double zoomLevel =
++                                desiredScale == 1.0f
++                                        ? 0.0
++                                        : Math.log(desiredScale)
++                                                / Math.log(
++                                                        HostZoomMap.TEXT_SIZE_MULTIPLIER_RATIO);
++                        HostZoomMap.setZoomLevel(webContents, zoomLevel);
++                        mAppliedZoomScale = desiredScale;
++                    }
++                }
+                 targetWidthPx = Math.min(targetWidthPx, maxAvailableWidthPx);
+             }
+             if (maxAvailableHeightPx > 0) {
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java
 index 3ba8227806..3089fb2ce3 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionsToolbarCoordinator.java
@@ -461,92 +550,3 @@ index 5ab7710131..6108ae6ade 100644
      private void showIphInternal() {
          if (mProfile.shutdownStarted()) return;
  
-diff --git a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
-index 0000000000..1111111111 100644
---- a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
-+++ b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
-@@ -33,7 +33,7 @@ namespace {
- // The minimum and maximum sizes for the extension popup.
- // https://developer.chrome.com/docs/extensions/reference/api/action#popup
- constexpr gfx::Size kMinSize = {25, 25};
--constexpr gfx::Size kMaxSize = {800, 600};
-+constexpr gfx::Size kMaxSize = {800, 1200};
- 
- }  // namespace
- 
-diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
-index 157f6a21a9..33baefd328 100644
---- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
-+++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java
-@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.toolbar.extensions;
- import android.app.Activity;
- import android.content.res.Resources;
- import android.graphics.Color;
-+import android.graphics.Rect;
- import android.graphics.drawable.ColorDrawable;
- import android.os.Build;
- import android.view.KeyEvent;
-@@ -30,6 +31,7 @@ import org.chromium.components.thinwebview.ThinWebViewAttachParams;
- import org.chromium.components.thinwebview.ThinWebViewConstraints;
- import org.chromium.components.thinwebview.ThinWebViewFactory;
- import org.chromium.components.thinwebview.internal.ThinWebViewContextMenuItemDelegate;
-+import org.chromium.content_public.browser.HostZoomMap;
- import org.chromium.content_public.browser.WebContents;
- import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
- import org.chromium.ui.base.ActivityWindowAndroid;
-@@ -78,6 +80,7 @@ class ExtensionActionPopup implements Destroyable {
- 
-     private final TabModelSelector mTabModelSelector;
-     private final Callback<@Nullable Tab> mCurrentTabObserver;
-+    private float mAppliedZoomScale = 1.0f;
- 
-     /**
-      * Constructs an ExtensionActionPopup.
-@@ -196,6 +199,13 @@ class ExtensionActionPopup implements Destroyable {
-     @Override
-     public void destroy() {
-         mTabModelSelector.getCurrentTabSupplier().removeObserver(mCurrentTabObserver);
-+        if (mAppliedZoomScale != 1.0f) {
-+            WebContents webContents = mContents.getWebContents();
-+            if (!webContents.isDestroyed()) {
-+                HostZoomMap.setZoomLevel(webContents, 0.0);
-+            }
-+            mAppliedZoomScale = 1.0f;
-+        }
-         mPopupWindow.dismiss();
-         mThinWebView.destroy();
-         mPopupWindowAndroid.destroy();
-@@ -233,11 +243,30 @@ class ExtensionActionPopup implements Destroyable {
-             int targetWidthPx = ViewUtils.dpToPx(mActivity, width);
-             int targetHeightPx = ViewUtils.dpToPx(mActivity, height);
- 
--            View decorView = mActivity.getWindow().getDecorView();
--            int maxAvailableWidthPx = decorView.getWidth();
--            int maxAvailableHeightPx = decorView.getHeight();
-+            Rect visibleFrame = new Rect();
-+            mActivity.getWindow().getDecorView().getWindowVisibleDisplayFrame(visibleFrame);
-+            int maxAvailableWidthPx = visibleFrame.width();
-+            int maxAvailableHeightPx = visibleFrame.height();
- 
-             if (maxAvailableWidthPx > 0) {
-+                float unscaledWidthPx = targetWidthPx / mAppliedZoomScale;
-+                float desiredScale = 1.0f;
-+                if (unscaledWidthPx > maxAvailableWidthPx) {
-+                    desiredScale = Math.max(0.5f, (float) maxAvailableWidthPx / unscaledWidthPx);
-+                }
-+                if (Math.abs(desiredScale - mAppliedZoomScale) > 0.015f) {
-+                    WebContents webContents = mContents.getWebContents();
-+                    if (!webContents.isDestroyed()) {
-+                        double zoomLevel =
-+                                desiredScale == 1.0f
-+                                        ? 0.0
-+                                        : Math.log(desiredScale)
-+                                                / Math.log(
-+                                                        HostZoomMap.TEXT_SIZE_MULTIPLIER_RATIO);
-+                        HostZoomMap.setZoomLevel(webContents, zoomLevel);
-+                        mAppliedZoomScale = desiredScale;
-+                    }
-+                }
-                 targetWidthPx = Math.min(targetWidthPx, maxAvailableWidthPx);
-             }
-             if (maxAvailableHeightPx > 0) {
