@@ -6,8 +6,8 @@ Gemnium tracks the current upstream Chromium Android Stable release. Only the la
 
 | Version | Supported |
 | :--- | :--- |
-| `159.0.8154.x` (Latest) | :white_check_mark: |
-| `< 159.0.8154.33` | :x: |
+| `160.0.8195.x` (Latest) | :white_check_mark: |
+| `< 160.0.8195.35` | :x: |
 
 ## Reporting a Vulnerability
 
