@@ -6,7 +6,7 @@
 
 Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android (`arm64-v8a`, package ID `com.gemnium.browser`) engineered for responsive performance, privacy, and native desktop extension support on phone handsets.
 
-Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
+Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture (currently tracking `160.0.8195.35`) and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
 
 
 ## Philosophy
@@ -18,7 +18,7 @@ Because long-term maintainability comes first, **issues and pull requests asking
 
 **Who This Is For (And Who Should Walk Away):** Gemnium is built for _tech-savvy_ people who care about software freedom, network hygiene, and keeping their browsing data off third-party telemetry servers. We stay current with upstream security patches, and we rip out Google/Firebase/AdServices baggage and cloud Safe Browsing lookups so your activity isn't being shipped out to external servers for profiling and data harvesting.
   
-But the internet is a hostile place, and stripping out cloud reputation checks changes the risk profile. Gemnium isn't designed to hold your hand or act as a safety net for careless browsing. If you don't know what you're doing on the internet, stick to a mainstream browser that provides those guardrails by default. If you do know your way around and want a lean, de-Googled Chromium build under your own control and that doesn't phone home, welcome aboard.
+But the internet is a hostile place, and stripping out cloud reputation checks changes the risk profile. Gemnium isn't designed to hold your hand or act as a safety net for careless browsing. If you don't know your way around the internet, stick to a mainstream browser that provides those guardrails by default. If you do know your way around and want a lean, de-Googled Chromium build under your own control and that doesn't phone home, welcome aboard.
 
 ## Key Features
 
@@ -26,11 +26,11 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
 - **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
 - **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
 - **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
-- **Clean Manifest & Zero Trackers (`-r5`):** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
+- **Clean Manifest & Zero Trackers:** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
 - **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
 - **Third-Party Autofill Support:** Works cleanly with Android Autofill providers such as Bitwarden and self-hosted Vaultwarden instances (for increased privacy).
-- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround (`01-gpu-rendering.patch`) for Qualcomm Adreno devices.
-- **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with `ccache` integration and shallow tag sync.
+- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround patch for Qualcomm Adreno devices.
+- **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with ccache integration and shallow tag sync.
 
 ## Screenshots
 
@@ -56,7 +56,7 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
 The patchset is organized by functional area in `patches/` and applied in order during build:
 
 - `01-gpu-rendering.patch`: Resolves rendering glitches on Adreno GPUs by disabling ANGLE/Vulkan feature overrides.
-- `02-degoogle.patch`: Removes Google account sign-in and sync UI hooks, forces platform autofill, hides the dead Autofill with Google option and subpage entry, strips telemetry/privacy links from settings, disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, and password leak detection), and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
+- `02-degoogle.patch`: Removes Google account sign-in and sync UI hooks (including null-safe guards around `SignInPreference` for M160's activityless sign-in flow, and dropping the obsolete `IdentityDiscController.java` override after upstream removed the class in M160), forces platform autofill, hides the dead Autofill with Google option and subpage entry, strips telemetry/privacy links from settings (adapted around M160 `SettingsIaReorganization` entries), disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, password leak detection, and Gemini Live in Chrome (`glic-cic`) & DevTools AI code endpoints), and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
 - `03-branding.patch`: Sets Gemnium package branding, widget titles, and adaptive launcher icon resources, and adds the attribution card and repository link to `AboutChromeSettings`.
 - `04-extensions-ui.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
 - `05-bookmarks-import-export.patch`: Adds native HTML bookmark import and export to the Bookmark Manager menu via Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` and `ACTION_CREATE_DOCUMENT`), backed by Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer`.
@@ -91,7 +91,7 @@ The patchset is organized by functional area in `patches/` and applied in order 
 
 ## Automated Supply-Chain & Endpoint Audit Gates
 
-To prevent upstream Chromium milestone bumps (such as `v160+`) from silently introducing new Google phoning-home URLs or prebuilt proprietary binaries, `build_gemnium.sh` runs a two-stage automated audit pipeline around every build using two tracked baseline files in the repository root (`endpoint.txt` and `apk_baseline.txt`).
+To prevent upstream Chromium milestone bumps (such as the `v159` -> `v160.0.8195.35` bump) from silently introducing new Google phoning-home URLs or prebuilt proprietary binaries, `build_gemnium.sh` runs a two-stage automated audit pipeline around every build using two tracked baseline files in the repository root (`endpoint.txt` and `apk_baseline.txt`).
 
 ### What Each Tool Does
 
@@ -125,7 +125,8 @@ To prevent upstream Chromium milestone bumps (such as `v160+`) from silently int
     # Accept reviewed compiled APK contents:
     python3 tools/audit_apk.py chromium/src/out/Release/apks/ChromePublic.apk --baseline apk_baseline.txt --update
     ```
-## Network Audit & Verification (`159.0.8154.58`)
+
+## Network Audit & Verification (`160.0.8195.35`)
 
 Rather than relying on build flags alone, every Gemnium release is audited both statically and at the packet level:
 
@@ -135,9 +136,10 @@ Rather than relying on build flags alone, every Gemnium release is audited both 
 ### How `tools/audit_gemnium.sh` Works
 
 1. **Isolated Hotspot Capture:** Connects the Android handset to a dedicated Linux Wi-Fi hotspot (`nmcli` / `dnsmasq`) and locks `tcpdump` onto the handset's link-layer MAC address (`ether host <MAC>`).
-2. **45-Second Idle Baseline (`baseline.pcap`):** Automatically force-stops Gemnium via USB ADB (`am force-stop`, with `--manual` fallback) and captures background Android OS and carrier radio traffic to establish a clean control baseline.
+2. **75-Second Idle Baseline (`baseline.pcap`):** Automatically force-stops Gemnium via USB ADB (`am force-stop`, with `--manual` fallback) and captures background Android OS and carrier radio traffic to establish a clean control baseline.
 3. **45-Second Cold-Start Capture (`coldstart.pcap`):** Arms `tcpdump` first, then cold-launches Gemnium via ADB (`am start`) onto a blank New Tab Page without user interaction, recording every DNS query, TLS/QUIC SNI handshake, and outbound socket connection from millisecond zero.
-4. **Automated `tshark` Diff & Telemetry Check:** Runs an automated check for Google/telemetry domains, extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) from both `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
+4. **45-Second Live Navigation Capture (`browse.pcap`):** Arms `tcpdump` and navigates Gemnium to a known target URL (`[https://example.com](https://example.com)` by default) via ADB `VIEW` intent to verify live page loads and DNS resolution on the wire.
+5. **Automated `tshark` Diff & Telemetry Check:** Runs an automated check for Google/telemetry domains across both active traces, verifies DNS query/response records for the target host, extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) across all three `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
 
 ### Running the Audit Yourself (And please open an issue if you spot anything that should not be there)
 
@@ -151,32 +153,46 @@ sudo apt install -y tcpdump tshark network-manager adb
 ./tools/audit_gemnium.sh --redact
 ```
 
-### Verified `159.0.8154.58` Cold-Start Result
+### Verified `160.0.8195.35` Cold-Start & Live Navigation Result
 
-Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`159.0.8154.58`, 45-second cold-start window, automated via USB ADB):
+Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`160.0.8195.35`, 75s idle / 45s cold-start / 45s live navigation to `[https://example.com](https://example.com)`, automated via USB ADB):
 
 ```text
-=== GEMNIUM COLD-START NETWORK AUDIT ===
-Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC] | Window: 45s | Mode: ADB
+=== GEMNIUM NETWORK AUDIT ===
+Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC]
+Windows: idle=75s, coldstart=45s, browse=45s (https://example.com) | Mode: ADB
 
---- [0] GOOGLE / TELEMETRY DOMAIN CHECK ---
-PASS: Zero Google domains detected during Gemnium cold start.
+--- [0] GOOGLE / TELEMETRY DOMAIN CHECK (COLD START + LIVE NAVIGATION) ---
+PASS: Zero Google domains detected during Gemnium cold start or live navigation.
 
---- [1] NEW DOMAINS SEEN ONLY DURING GEMNIUM COLD START ---
+--- [1] KNOWN TARGET DNS QUERY / RESPONSE CHECK (example.com) ---
+QUERY example.com -
+RESPONSE example.com -
+RESPONSE example.com 172.66.147.243,104.20.23.154
+
+--- [2] NEW DOMAINS SEEN ONLY DURING GEMNIUM COLD START ---
+adashx4ae.ut.taobao.com
+epdg.epc.mnc020.mcc234.pub.3gppnetwork.org
 staticcdn.duckduckgo.com
 
---- [2] ALL DOMAINS IN GEMNIUM CAPTURE ---
-staticcdn.duckduckgo.com
+--- [3] NEW DOMAINS SEEN ONLY DURING LIVE NAVIGATION ---
+example.com
 
---- [3] ALL DOMAINS IN IDLE BASELINE ---
+--- [4] ALL DOMAINS IN IDLE BASELINE ---
 mtalk.google.com
 
---- [4] OUTBOUND IP:PORT ENDPOINTS DURING GEMNIUM CAPTURE ---
+--- [5] OUTBOUND IP:PORT ENDPOINTS (COLD START + LIVE NAVIGATION) ---
+<HOTSPOT_GW>,<REDACTED_IP> TCP/51720
 <HOTSPOT_GW> TCP/53
+149.154.167.92 TCP/443
+172.66.147.243 TCP/443
+185.153.237.97 TCP/4500
+185.153.237.97 TCP/500
+47.89.80.61 TCP/443
 52.142.125.222 TCP/443
 ```
 
-*(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's Azure-hosted static CDN fetching the default search engine favicon on a fresh cold-start profile; `mtalk.google.com` is microG's background push connection observed strictly in the idle OS baseline.)*
+*(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's Azure-hosted static CDN fetching the default search engine favicon on a fresh cold-start profile, and `example.com` at `172.66.147.243:443` is the live navigation target. `mtalk.google.com` is microG's background push connection in the idle baseline, `epdg.epc.mnc020.mcc234.pub.3gppnetwork.org` (`185.153.237.97:500/4500`) is Android's carrier Wi-Fi Calling IPsec tunnel, and `adashx4ae.ut.taobao.com` (`47.89.80.61:443`) / `149.154.167.92:443` are background app sockets on the test handset.)*
 
 ## Updates & Releases
 
@@ -199,7 +215,8 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~**Automated Supply-Chain & Endpoint Build Gates (`v159-r5+`):** Added pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) wired directly into `build_gemnium.sh`.~~
 - ~~**Consolidate Patchset by Functional Area (`159.0.8154.58-r2`):** Regrouped the chronological `01` through `07` patches into logical functional units (`01-gpu-rendering` through `05-bookmarks-import-export`) to simplify upstream milestone rebases.~~
 - ~~**Native HTML Bookmark Import & Export (`159.0.8154.58-r2`):** Wired Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer` into the Android Bookmark Manager overflow menu via Storage Access Framework file pickers.~~
-- **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`v160+`) while keeping the Java/XML patchset small and declarative.
+- ~~**Chromium M160 Milestone Rebase (`160.0.8195.35`):** Rebased the 5-patch functional series onto M160 (adapting `02-degoogle.patch` around `SettingsIaReorganization` privacy XML changes, null-safe `SignInPreference` initialization under activityless sign-in, and upstream removal of `IdentityDiscController.java`, stripping `glic-cic` and `aicode` endpoints, and updating `BookmarkBridge` context in `05-bookmarks-import-export.patch`); full compile, endpoint/APK baseline refresh, and on-device `audit_gemnium.sh` packet audit completed and verified.~~
+- **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements
 
