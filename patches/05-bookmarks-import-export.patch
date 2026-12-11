@@ -62,8 +62,9 @@ index 56d5fa58e0..962d693b0b 100644
  #include "components/prefs/pref_service.h"
  #include "components/query_parser/query_parser.h"
  #include "components/reading_list/core/dual_reading_list_model.h"
-@@ -1770,6 +1778,7 @@ void BookmarkBridge::ReorderChildren(
- // related resources twice.
+@@ -1770,7 +1778,8 @@ void BookmarkBridge::ReorderChildren(
+ // Tear down the Java and native bridge (via `destroyFromNative()` ->
+ // `Destroy()`) before Profile KeyedServices shut down; may delete `this`.
  void BookmarkBridge::OnProfileWillBeDestroyed(Profile* profile) {
    weak_ptr_factory_.InvalidateWeakPtrs();
 +  portability_importer_.reset();
