@@ -219,7 +219,7 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~**Native HTML Bookmark Import & Export (`159.0.8154.58-r2`):** Wired Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer` into the Android Bookmark Manager overflow menu via Storage Access Framework file pickers.~~
 - ~~**Chromium M160 Milestone Rebase (`160.0.8195.35`):** Rebased the 5-patch functional series onto M160 (adapting `02-degoogle.patch` around `SettingsIaReorganization` privacy XML changes, null-safe `SignInPreference` initialization under activityless sign-in, and upstream removal of `IdentityDiscController.java`, stripping `glic-cic` and `aicode` endpoints, and updating `BookmarkBridge` context in `05-bookmarks-import-export.patch`); full compile, endpoint/APK baseline refresh, and on-device `audit_gemnium.sh` packet audit completed and verified.~~
 - ~~**APK Size Diet & Locale Pruning (`160.0.8195.35-r1`):** Disabled unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`) and added `06-slim-locales.patch` to disable grammatical gender translation variants and filter Android `.pak` and `aapt` resource packaging to 46 core locales, reducing the signed `arm64-v8a` APK from ~350 MB to 281 MiB (~137 MiB compressed).~~
-- **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.
+- ~~**Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.~~
 
 ## Credits & Acknowledgements
 
