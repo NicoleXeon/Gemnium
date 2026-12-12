@@ -1,0 +1,76 @@
+diff --git a/build/config/locales.gni b/build/config/locales.gni
+index 736f5f1d23..d10f5d32ba 100644
+--- a/build/config/locales.gni
++++ b/build/config/locales.gni
+@@ -14,7 +14,7 @@ declare_args() {
+   # pass the "--translate-genders" flag into GRIT to generate 4 translation
+   # files per locale ("", "_FEMININE", "_MASCULINE", "_NEUTER") instead of
+   # one.
+-  translate_genders = !is_ios
++  translate_genders = false
+ }
+ 
+ # The following additional platform specific lists are created:
+@@ -252,6 +252,14 @@ if (is_android) {
+ locales_without_pseudolocales = platform_pak_locales - pseudolocales
+ locales_with_pseudolocales = platform_pak_locales
+ 
++gemnium_locales = [
++  "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "en-GB", "en-US",
++  "es", "es-419", "fa", "fi", "fil", "fr", "he", "hi", "hr", "hu",
++  "id", "it", "ja", "ko", "mr", "ms", "nb", "nl", "pl", "pt-BR",
++  "pt-PT", "ro", "ru", "sk", "sr", "sr-Latn", "sv", "ta", "te",
++  "th", "tr", "uk", "ur", "vi", "zh-CN", "zh-TW",
++]
++
+ # locales used for typical .xtb files.
+ xtb_locales = all_chrome_locales - pseudolocales - [
+                 "en-US",
+diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+index 33a1301e53..36d8aec7a2 100644
+--- a/chrome/android/BUILD.gn
++++ b/chrome/android/BUILD.gn
+@@ -100,7 +100,7 @@ if (_is_default_toolchain) {
+   }
+ 
+   generate_ui_locale_resources("ui_locale_string_resources") {
+-    ui_locales = platform_pak_locales
++    ui_locales = gemnium_locales
+   }
+ 
+   # Resources which are needed in the base module manifest's application tag
+@@ -1935,7 +1935,7 @@ if (_is_default_toolchain) {
+     }
+ 
+     android_locale_pak_assets("${_variant}_locale_pak_assets") {
+-      locales = platform_pak_locales
++      locales = gemnium_locales
+       paks_dir = "$target_gen_dir/${_variant}_paks/locales"
+       deps = [ ":${_variant}_paks" ]
+     }
+diff --git a/chrome/android/chrome_public_apk_tmpl.gni b/chrome/android/chrome_public_apk_tmpl.gni
+index 1f3bd38b35..a42c99ce16 100644
+--- a/chrome/android/chrome_public_apk_tmpl.gni
++++ b/chrome/android/chrome_public_apk_tmpl.gni
+@@ -270,7 +270,7 @@ template("chrome_common_apk_or_module_tmpl") {
+     if (_is_test) {
+       aapt_locale_allowlist = chrome_test_apk_locales
+     } else {
+-      aapt_locale_allowlist = platform_pak_locales
++      aapt_locale_allowlist = gemnium_locales
+     }
+ 
+     resource_exclusion_regex = common_resource_exclusion_regex
+diff --git a/chrome/android/modules/chrome_feature_module_tmpl.gni b/chrome/android/modules/chrome_feature_module_tmpl.gni
+index 54ae53cfd6..5134e5f552 100644
+--- a/chrome/android/modules/chrome_feature_module_tmpl.gni
++++ b/chrome/android/modules/chrome_feature_module_tmpl.gni
+@@ -103,7 +103,7 @@ template("chrome_feature_module") {
+     }
+ 
+     # Don't embed more translations than required (http://crbug.com/40613919).
+-    aapt_locale_allowlist = platform_pak_locales
++    aapt_locale_allowlist = gemnium_locales
+     proguard_enabled = !is_java_debug
+     module_name = _module_desc.name
+ 

@@ -23,6 +23,7 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
 ## Key Features
 
 - **Blazing Fast & Lean:** Strips unnecessary Google account/sync overhead and field trial bloat so cold launches and page loads feel snappy and responsive compared to stock browser bloat.
+- **Trimmed APK Footprint (~281 MiB):** Disables unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`), disables grammatical gender translation variants, and filters Android resource and `.pak` packaging down to 46 core locales (`06-slim-locales.patch`), cutting ~70 MB off the stock build (~137 MiB compressed transfer size).
 - **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
 - **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
 - **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
@@ -60,6 +61,7 @@ The patchset is organized by functional area in `patches/` and applied in order 
 - `03-branding.patch`: Sets Gemnium package branding, widget titles, and adaptive launcher icon resources, and adds the attribution card and repository link to `AboutChromeSettings`.
 - `04-extensions-ui.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
 - `05-bookmarks-import-export.patch`: Adds native HTML bookmark import and export to the Bookmark Manager menu via Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` and `ACTION_CREATE_DOCUMENT`), backed by Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer`.
+- `06-slim-locales.patch`: Disables grammatical gender translation variants (`translate_genders = false`) and filters Android APK resource and `.pak` packaging (`ui_locales`, `android_locale_pak_assets`, and `aapt_locale_allowlist`) to 46 core languages (`gemnium_locales`), trimming `.pak` bundles from 324 to 46 and halving `resources.arsc` without breaking upstream GRIT output assertions.
 
 ## Build Prerequisites
 
@@ -196,7 +198,7 @@ mtalk.google.com
 
 ## Updates & Releases
 
-Prebuilt `arm64-v8a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8a` Chromium build sits around ~350 MB, well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
+Prebuilt `arm64-v8a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8a` Chromium build sits around ~281 MiB—down from ~350 MiB—well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
 
 To keep Gemnium strictly zero-telemetry with zero background network connections on startup, no self-update checker is built into the browser. Instead, track new builds externally using **Obtainium**:
 
@@ -216,6 +218,7 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~**Consolidate Patchset by Functional Area (`159.0.8154.58-r2`):** Regrouped the chronological `01` through `07` patches into logical functional units (`01-gpu-rendering` through `05-bookmarks-import-export`) to simplify upstream milestone rebases.~~
 - ~~**Native HTML Bookmark Import & Export (`159.0.8154.58-r2`):** Wired Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer` into the Android Bookmark Manager overflow menu via Storage Access Framework file pickers.~~
 - ~~**Chromium M160 Milestone Rebase (`160.0.8195.35`):** Rebased the 5-patch functional series onto M160 (adapting `02-degoogle.patch` around `SettingsIaReorganization` privacy XML changes, null-safe `SignInPreference` initialization under activityless sign-in, and upstream removal of `IdentityDiscController.java`, stripping `glic-cic` and `aicode` endpoints, and updating `BookmarkBridge` context in `05-bookmarks-import-export.patch`); full compile, endpoint/APK baseline refresh, and on-device `audit_gemnium.sh` packet audit completed and verified.~~
+- ~~**APK Size Diet & Locale Pruning (`160.0.8195.35-r1`):** Disabled unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`) and added `06-slim-locales.patch` to disable grammatical gender translation variants and filter Android `.pak` and `aapt` resource packaging to 46 core locales, reducing the signed `arm64-v8a` APK from ~350 MB to 281 MiB (~137 MiB compressed).~~
 - **Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.
 
 ## Credits & Acknowledgements

@@ -1425,3 +1425,19 @@ index 211f7a5151..90f556f8f3 100644
 -    &kGlicCic, "url", "https://glic-cic.apps.corp.google.com/"};
 +    &kGlicCic, "url", ""};
  }  // namespace features
+diff --git a/chrome/android/modules/chrome_feature_modules.gni b/chrome/android/modules/chrome_feature_modules.gni
+index a34a5fe875..af18d2b14e 100644
+--- a/chrome/android/modules/chrome_feature_modules.gni
++++ b/chrome/android/modules/chrome_feature_modules.gni
+@@ -30,8 +30,10 @@ import("//device/vr/buildflags/buildflags.gni")
+ chrome_module_descs = [
+   on_demand_module_desc,
+   stack_unwinder_module_desc,
+-  xr_module_desc,
+ ]
++if (enable_openxr) {
++  chrome_module_descs += [ xr_module_desc ]
++}
+ if (dfmify_dev_ui) {
+   chrome_module_descs += [ dev_ui_module_desc ]
+ }

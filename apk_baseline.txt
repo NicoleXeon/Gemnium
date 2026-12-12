@@ -1,13 +1,8 @@
 # Gemnium Compiled APK Security Baseline
 # Tracks native .so libraries, DEX package namespaces, and embedded URLs inside the built APK.
-LIB	lib/arm64-v8a/libandroidx.xr.arcore.openxr.so	d8869b35b321ac814eb2ba3e24564f13a5484de63ed0307487c72277891c414e	695448
-LIB	lib/arm64-v8a/libandroidx.xr.runtime.openxr.so	22dd5f9d18af0f0c9649cff347d2146692772a47e871acdc6fb4ceffeefa901d	559672
-LIB	lib/arm64-v8a/libarcore_sdk_c.so	e37317d976a0c872d1e32228056a6170876599e6f640ea774f0215e85467869c	68056
-LIB	lib/arm64-v8a/libarcore_sdk_jni.so	6075e760850e03e705c0a334fa76eb7cc9cce6ea277072f35c03c83c753b0c69	100808
-LIB	lib/arm64-v8a/libchrome.so	b465f45e1daa334ef70a260af4c2ee142897b32bfeddb8a3b210ea6ed2430c1c	259066440
-LIB	lib/arm64-v8a/libchromium_android_linker.so	bc678736b472bcec089c183e3c1e9ba3a633811e135f3304a6d7f4a79f97b7db	16368
-LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	988c748204b36d46c64c499baf27997fe584605ef8f59c1e30464fa482eacb00	4624
-LIB	lib/arm64-v8a/libimpress_api_jni.so	694d44f066f1f8d2b5424e499756ec49bc51b4d763ae5107d37c2d3c09e7484b	18641032
+LIB	lib/arm64-v8a/libchrome.so	d2aa84908d158f55592fbe5e09eaca055fad72eaf808aa13d701ca5439fae0b7	230951496
+LIB	lib/arm64-v8a/libchromium_android_linker.so	ee04797ca0e3e9f7ce6968eb43269a0d35a3f1c1cf950b363066d24a36182a06	15392
+LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	a320c89513148b6684da096ef913c055e9c25fbd476f26e9418494a608529509	4560
 PKG	J
 PKG	android.accessibilityservice
 PKG	android.accounts
@@ -23,7 +18,6 @@ PKG	android.app.usage
 PKG	android.appwidget
 PKG	android.bluetooth
 PKG	android.bluetooth.le
-PKG	android.companion.virtual
 PKG	android.content
 PKG	android.content.pm
 PKG	android.content.pm.verify
@@ -33,8 +27,6 @@ PKG	android.content.res.loader
 PKG	android.credentials
 PKG	android.database
 PKG	android.database.sqlite
-PKG	android.extensions.xr
-PKG	android.extensions.xr.node
 PKG	android.graphics
 PKG	android.graphics.drawable
 PKG	android.graphics.drawable.shapes
@@ -115,7 +107,6 @@ PKG	androidx.annotation
 PKG	androidx.appcompat.app
 PKG	androidx.appcompat.view.menu
 PKG	androidx.appcompat.widget
-PKG	androidx.appsearch.app
 PKG	androidx.appsearch.builtintypes
 PKG	androidx.browser.customtabs
 PKG	androidx.compose.animation.core
@@ -187,27 +178,13 @@ PKG	androidx.window.extensions.core
 PKG	androidx.window.extensions.layout
 PKG	androidx.window.layout.adapter
 PKG	androidx.window.reflection
-PKG	androidx.xr.arcore
-PKG	androidx.xr.arcore.openxr
-PKG	androidx.xr.arcore.projected
-PKG	androidx.xr.arcore.runtime
-PKG	androidx.xr.runtime
-PKG	androidx.xr.runtime.internal
-PKG	androidx.xr.runtime.math
-PKG	androidx.xr.scenecore
-PKG	androidx.xr.scenecore.impl
-PKG	androidx.xr.scenecore.spatial
 PKG	com.airbnb.lottie
 PKG	com.airbnb.lottie.parser
-PKG	com.android.extensions.xr
 PKG	com.google.android.apps
 PKG	com.google.android.datatransport
 PKG	com.google.android.gms
 PKG	com.google.android.material
 PKG	com.google.android.play
-PKG	com.google.androidxr.splitengine
-PKG	com.google.ar.core
-PKG	com.google.ar.imp
 PKG	com.google.common.io
 PKG	com.google.common.util
 PKG	com.google.firebase
@@ -218,11 +195,9 @@ PKG	com.google.firebase.encoders
 PKG	com.google.firebase.installations
 PKG	com.google.firebase.messaging
 PKG	com.google.flatbuffers
-PKG	com.google.imp.splitengine
 PKG	com.google.mlkit.common
 PKG	com.google.mlkit.genai
 PKG	com.google.protobuf
-PKG	com.google.vr.dynamite
 PKG	dalvik.annotation
 PKG	dalvik.annotation.optimization
 PKG	dalvik.system
@@ -262,7 +237,6 @@ PKG	javax.net.ssl
 PKG	javax.security.auth.x500
 PKG	kotlin
 PKG	kotlin.jvm
-PKG	kotlin.jvm.functions
 PKG	kotlinx.coroutines
 PKG	kotlinx.coroutines.channels
 PKG	kotlinx.coroutines.flow.internal
@@ -353,7 +327,6 @@ PKG	org.chromium.components.viz
 PKG	org.chromium.components.web_distiller
 PKG	org.chromium.components.webapps
 PKG	org.chromium.components.webauthn
-PKG	org.chromium.components.webxr
 PKG	org.chromium.content.app
 PKG	org.chromium.content.browser
 PKG	org.chromium.content.common
@@ -547,7 +520,6 @@ URL	http://etlsrootca2024-ocsp.e-szigno.hu0C
 URL	http://ex.belpost.by/addressbook/
 URL	http://exslt.org/common
 URL	http://familiar
-URL	http://go/deadlock
 URL	http://google.com
 URL	http://grcl2.crl.telesec.de/rl/T-TeleSec_GlobalRoot_Class_2.crl0
 URL	http://grcl2.crt.telesec.de/crt/T-TeleSec_GlobalRoot_Class_2.crt0
@@ -888,7 +860,6 @@ URL	https://agenticpermission.pa.googleapis.com/v1/permissions
 URL	https://aida.googleapis.com
 URL	https://alpha-chromesyncpreview-googleapis.pa.sandbox.google.com/v1
 URL	https://android.com/pay
-URL	https://android.googlesource.com/toolchain/llvm-project
 URL	https://androidchromeprotect.pa.googleapis.com/v1/download
 URL	https://anf.es/repositorio-legal/0~
 URL	https://aomediacodec.github.io/av1-rtp-spec/#dependency-descriptor-rtp-header-extension
@@ -1310,7 +1281,6 @@ URL	https://ekdak.com/thikana/postcode/
 URL	https://emea.search.yahoo.com/favicon.ico
 URL	https://emea.search.yahoo.com/search
 URL	https://emea.search.yahoo.com/sugg/chrome?output=fxjson&command=
-URL	https://en.cppreference.com/w/cpp/named_req/Compare
 URL	https://enterprise-block.example.net
 URL	https://enterprise-safebrowsing.googleapis.com/safebrowsing/clientreport/realtime
 URL	https://enterprise-warn.example.net
@@ -1437,7 +1407,6 @@ URL	https://gpuweb.github.io/gpuweb/#texture-formats-tier1
 URL	https://gpuweb.github.io/gpuweb/#texture-formats-tier2
 URL	https://gpuweb.github.io/gpuweb/#timestamp-query
 URL	https://gpuweb.github.io/gpuweb/wgsl/#texel-formats
-URL	https://graphics.stanford.edu/%7Eseander/bithacks.html
 URL	https://gvt1.com/
 URL	https://gvt2.com/
 URL	https://gvt6.com/
@@ -1969,8 +1938,6 @@ URL	https://www.gstatic.com/chrome/skills/images/enterprise_building_yellow.png
 URL	https://www.gstatic.com/chrome/skills/images/enterprise_folder.png
 URL	https://www.gstatic.com/chrome/skills/images/enterprise_luggage.png
 URL	https://www.gstatic.com/images/branding/searchlogo/ico/favicon.ico
-URL	https://www.gstatic.com/impress/android/compiled_imp_default_gltf_materials/98d9d132d45a7cd2f8ac83beddef918d.zip
-URL	https://www.gstatic.com/impress/android/compiled_imp_default_lite_gltf_materials/c6538906a4664769ae4357724b338757.zip
 URL	https://www.gstatic.com/oakct.transparentrelease.goog/tca/prod_tca_root_certificate.pem/prod_tca_root_certificate.pem
 URL	https://www.gstatic.com/oakct.transparentrelease.goog/tca/prod_tca_root_certificate.pem/prod_tca_root_certificate.pem.pem
 URL	https://www.gstatic.com/ohttp_gateway/hpke_public_keys/v1/sbc_prod
