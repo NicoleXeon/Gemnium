@@ -26,6 +26,7 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
 - **Trimmed APK Footprint (~281 MiB):** Disables unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`), disables grammatical gender translation variants, and filters Android resource and `.pak` packaging down to 46 core locales (`06-slim-locales.patch`), cutting ~70 MB off the stock build (~137 MiB compressed transfer size).
 - **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
 - **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
+- **Configurable Disk & Adoptable SD Cache (Upcoming in `160.0.8195.35-r2`):** Adds a top-level **Caching** settings screen (`07-adoptable-cache.patch`) to offload HTTP and media cache writes onto adopted SD storage while keeping the `isolatedProcess` sandbox intact on internal `/data`, alongside a custom `--disk-cache-size` slider.
 - **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
 - **Clean Manifest & Zero Trackers:** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
 - **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
@@ -62,6 +63,24 @@ The patchset is organized by functional area in `patches/` and applied in order 
 - `04-extensions-ui.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
 - `05-bookmarks-import-export.patch`: Adds native HTML bookmark import and export to the Bookmark Manager menu via Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` and `ACTION_CREATE_DOCUMENT`), backed by Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer`.
 - `06-slim-locales.patch`: Disables grammatical gender translation variants (`translate_genders = false`) and filters Android APK resource and `.pak` packaging (`ui_locales`, `android_locale_pak_assets`, and `aapt_locale_allowlist`) to 46 core languages (`gemnium_locales`), trimming `.pak` bundles from 324 to 46 and halving `resources.arsc` without breaking upstream GRIT output assertions.
+- `07-adoptable-cache.patch` *(to be included in `160.0.8195.35-r2`)*: Adds a top-level **Caching** settings screen (`CacheSettings` and custom `DiskCacheSizePreference` slider) localized across 16 core languages, routing `PathUtils` cache directories to `getExternalCacheDir()` when adopted external storage is enabled (`Chrome.Gemnium.UseAdoptableCache`) with background cache migration and fallback to internal `/data`, and passing `--disk-cache-size` (`Chrome.Gemnium.DiskCacheSizeMb`) during startup in `SplitCompatApplication`.
+
+## Adoptable SD Card Caching & Sandbox Architecture (`160.0.8195.35-r2`)
+
+Starting with the upcoming **`160.0.8195.35-r2`** release, Gemnium adds an opt-in **Caching** screen under Settings that lets you move the browser's HTTP and media disk cache onto an adopted SD card and set a manual disk cache cap.
+
+### Why Not Just Set `android:installLocation="preferExternal"` in `AndroidManifest.xml`?
+
+Moving an entire Chromium APK onto adopted external storage (`/mnt/expand`) breaks Android's multi-process security model:
+
+1. **SELinux & `isolatedProcess` Restrictions:** Chromium executes untrusted web content inside `android:isolatedProcess="true"` renderer and utility services running under ephemeral `isolated_app` UIDs. Android's PackageManager and SELinux policy restrict `isolated_app` domains from mapping native `.so` libraries or accessing private application paths across expanded external volumes. Simply flipping `installLocation` in the manifest will not make Chromium run cleanly from an SD card.
+2. **Refusing to Gut the Sandbox:** The alternative—stripping `isolatedProcess` out of `AndroidManifest.xml` so everything runs inside a single unsandboxed browser UID (the way Firefox/Gecko operates on Android)—would destroy Chromium's site isolation and renderer sandboxing. Trading away a core security boundary just to move files onto an SD card is a non-starter.
+
+### The Middle Ground
+
+- **Sandbox & Profile Stay on `/data`:** The APK, native libraries, cookies, bookmarks, and `isolatedProcess` renderer sandbox remain strictly on internal `/data`, where Android's SELinux rules expect them.
+- **High-Churn Cache Moves to Adopted SD:** Modern devices solder non-replaceable internal flash while treating storage wear as disposable to push recurring cloud storage subscriptions. Offloading constant HTTP and media cache writes onto replaceable adopted SD storage spares internal NAND flash from unnecessary wear without weakening browser security.
+- **Zero Impact When Unused:** If no adopted SD card is present or the toggle is left disabled, nothing changes at all—Gemnium keeps its cache in internal `/data` with Chromium's default automatic sizing.
 
 ## Build Prerequisites
 
@@ -219,6 +238,7 @@ To keep Gemnium strictly zero-telemetry with zero background network connections
 - ~~**Native HTML Bookmark Import & Export (`159.0.8154.58-r2`):** Wired Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer` into the Android Bookmark Manager overflow menu via Storage Access Framework file pickers.~~
 - <del>**Chromium M160 Milestone Rebase (`160.0.8195.35`):** Rebased the 5-patch functional series onto M160 (adapting `02-degoogle.patch` around `SettingsIaReorganization` privacy XML changes, null-safe `SignInPreference` initialization under activityless sign-in, and upstream removal of `IdentityDiscController.java`, stripping `glic-cic` and `aicode` endpoints, and updating `BookmarkBridge` context in `05-bookmarks-import-export.patch`); full compile, endpoint/APK baseline refresh, and on-device `audit_gemnium.sh` packet audit completed and verified.</del>
 - <del>**APK Size Diet & Locale Pruning (`160.0.8195.35-r1`):** Disabled unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`) and added `06-slim-locales.patch` to disable grammatical gender translation variants and filter Android `.pak` and `aapt` resource packaging to 46 core locales, reducing the signed `arm64-v8a` APK from ~350 MB to 281 MiB (~137 MiB compressed).</del>
+- **Configurable Disk & Adoptable SD Cache (to be included in `160.0.8195.35-r2`):** Added `07-adoptable-cache.patch` with a dedicated **Caching** settings page, custom disk cache size slider (`--disk-cache-size`), adopted SD card cache routing with background directory migration (preserving the `/data` `isolatedProcess` sandbox), and 16-language `.xtb` localization.
 - <del>**Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.</del>
 
 ## Credits & Acknowledgements

@@ -1,0 +1,1062 @@
+diff --git a/chrome/android/chrome_java_resources.gni b/chrome/android/chrome_java_resources.gni
+index a3cfce05a7..80956e821e 100644
+--- a/chrome/android/chrome_java_resources.gni
++++ b/chrome/android/chrome_java_resources.gni
+@@ -415,6 +415,7 @@ chrome_java_resources = [
+   "java/res/font/reader_mode_lexend.xml",
+   "java/res/layout-sw600dp/find_toolbar.xml",
+   "java/res/layout/account_chooser_dialog_item.xml",
++  "java/res/layout/disk_cache_size_preference.xml",
+   "java/res/layout/account_chooser_dialog_title.xml",
+   "java/res/layout/account_management_account_row.xml",
+   "java/res/layout/account_management_account_row_with_ai_tier_ring.xml",
+@@ -642,6 +643,7 @@ chrome_java_resources = [
+   "java/res/xml/developer_preferences.xml",
+   "java/res/xml/do_not_track_preferences.xml",
+   "java/res/xml/google_services_preferences.xml",
++  "java/res/xml/cache_preferences.xml",
+   "java/res/xml/homepage_preferences.xml",
+   "java/res/xml/legal_information_preferences.xml",
+   "java/res/xml/main_preferences.xml",
+diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
+index 8bd98a4275..5387c74ca1 100644
+--- a/chrome/android/chrome_java_sources.gni
++++ b/chrome/android/chrome_java_sources.gni
+@@ -1063,6 +1063,8 @@ chrome_java_sources = [
+   "java/src/org/chromium/chrome/browser/settings/SettingsContainmentHelper.java",
+ 
+   # LINT.IfChange(MainSettingsBuildRule)
++  "java/src/org/chromium/chrome/browser/settings/CacheSettings.java",
++  "java/src/org/chromium/chrome/browser/settings/DiskCacheSizePreference.java",
+   "java/src/org/chromium/chrome/browser/settings/MainSettings.java",
+ 
+   # LINT.ThenChange(//components/browser_ui/settings/android/java/src/org/chromium/components/browser_ui/settings/search/SettingsIndexData.java:MainSettingsClassName)
+diff --git a/chrome/android/java/res/layout/disk_cache_size_preference.xml b/chrome/android/java/res/layout/disk_cache_size_preference.xml
+new file mode 100644
+index 0000000000..6b8164cbb9
+--- /dev/null
++++ b/chrome/android/java/res/layout/disk_cache_size_preference.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright 2026 The Chromium Authors
++Use of this source code is governed by a BSD-style license that can be
++found in the LICENSE file.
++-->
++
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:orientation="vertical"
++    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
++    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
++    android:paddingTop="14dp"
++    android:paddingBottom="14dp">
++
++    <TextView
++        android:id="@android:id/title"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:textAppearance="?android:attr/textAppearanceListItem"
++        android:ellipsize="end"
++        android:maxLines="2" />
++
++    <TextView
++        android:id="@android:id/summary"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="2dp"
++        android:textAppearance="?android:attr/textAppearanceListItemSecondary"
++        android:textColor="?android:attr/textColorSecondary"
++        android:maxLines="4" />
++
++    <SeekBar
++        android:id="@+id/cache_size_seekbar"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="10dp"
++        android:minHeight="36dp" />
++</LinearLayout>
+diff --git a/chrome/android/java/res/xml/cache_preferences.xml b/chrome/android/java/res/xml/cache_preferences.xml
+new file mode 100644
+index 0000000000..ad98a865d3
+--- /dev/null
++++ b/chrome/android/java/res/xml/cache_preferences.xml
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright 2026 The Chromium Authors
++Use of this source code is governed by a BSD-style license that can be
++found in the LICENSE file.
++-->
++
++<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
++    <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
++        android:key="use_adoptable_cache"
++        android:title="@string/use_adoptable_cache_title"
++        android:summaryOff="@string/use_adoptable_cache_disabled_summary"
++        android:summaryOn="@string/use_adoptable_cache_enabled_summary" />
++
++    <org.chromium.chrome.browser.settings.DiskCacheSizePreference
++        android:key="disk_cache_size_mb"
++        android:title="@string/disk_cache_size_title" />
++</PreferenceScreen>
+diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/java/res/xml/main_preferences.xml
+index ddfe5498d0..314f4b1a2b 100644
+--- a/chrome/android/java/res/xml/main_preferences.xml
++++ b/chrome/android/java/res/xml/main_preferences.xml
+@@ -105,15 +105,20 @@ found in the LICENSE file.
+         android:key="downloads"
+         android:order="30"
+         android:title="@string/menu_downloads"/>
++    <org.chromium.components.browser_ui.settings.ChromeBasePreference
++        android:fragment="org.chromium.chrome.browser.settings.CacheSettings"
++        android:key="caching"
++        android:order="31"
++        android:title="@string/caching_settings_title"/>
+     <org.chromium.components.browser_ui.settings.ChromeBasePreference
+         android:fragment="org.chromium.chrome.browser.tracing.settings.DeveloperSettings"
+         android:key="developer"
+-        android:order="31"
++        android:order="32"
+         android:title="Developer options"/>
+     <org.chromium.components.browser_ui.settings.ChromeBasePreference
+         android:fragment="org.chromium.chrome.browser.about_settings.AboutChromeSettings"
+         android:key="about_chrome"
+-        android:order="32"
++        android:order="33"
+         android:title="@string/prefs_about_chrome"/>
+ 
+ </PreferenceScreen>
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
+index 30262a9075..cb4ad466a2 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/base/SplitCompatApplication.java
+@@ -12,9 +12,13 @@ import android.content.Intent;
+ import android.content.pm.PackageInfo;
+ import android.content.pm.PackageManager;
+ import android.content.res.Configuration;
++import android.content.SharedPreferences;
+ import android.os.Build;
+ import android.os.Bundle;
++import android.os.Environment;
+ import android.os.Process;
++import android.os.StatFs;
++import android.os.storage.StorageManager;
+ 
+ import androidx.annotation.CallSuper;
+ import androidx.annotation.VisibleForTesting;
+@@ -22,6 +26,7 @@ import androidx.annotation.VisibleForTesting;
+ import org.chromium.base.ApplicationState;
+ import org.chromium.base.ApplicationStatus;
+ import org.chromium.base.BundleUtils;
++import org.chromium.base.CommandLine;
+ import org.chromium.base.CommandLineInitUtil;
+ import org.chromium.base.ContextUtils;
+ import org.chromium.base.EarlyTraceEvent;
+@@ -31,6 +36,7 @@ import org.chromium.base.Log;
+ import org.chromium.base.PackageUtils;
+ import org.chromium.base.PathUtils;
+ import org.chromium.base.ServiceLoaderUtil;
++import org.chromium.base.StrictModeContext;
+ import org.chromium.base.TraceEvent;
+ import org.chromium.base.library_loader.LibraryLoader;
+ import org.chromium.base.library_loader.LibraryProcessType;
+@@ -53,7 +59,10 @@ import org.chromium.components.crash.PureJavaExceptionHandler.JavaExceptionRepor
+ import org.chromium.components.module_installer.util.ModuleUtil;
+ import org.chromium.components.policy.PolicyCache;
+ 
++import java.io.File;
++import java.io.IOException;
+ import java.nio.charset.StandardCharsets;
++import java.util.UUID;
+ import java.util.function.Supplier;
+ 
+ /**
+@@ -227,7 +236,7 @@ public class SplitCompatApplication extends Application {
+             // (see ChildProcessService.java).
+             CommandLineInitUtil.initCommandLine(
+                     COMMAND_LINE_FILE, SplitCompatApplication::shouldUseDebugFlags);
+-            PathUtils.setPrivateDataDirectorySuffix(PRIVATE_DATA_DIRECTORY_SUFFIX);
++            applyGemniumCacheSettings(context);
+             // Register for activity lifecycle callbacks. Must be done before any activities are
+             // created and is needed only by processes that use the ApplicationStatus api (which
+             // for Chrome is just the browser process).
+@@ -332,6 +341,70 @@ public class SplitCompatApplication extends Application {
+      * Called right after main entry point time is recorded in the browser process. This is called
+      * as early as possible to maximize preload time.
+      */
++    private static void applyGemniumCacheSettings(Context context) {
++        boolean useAdoptableCache = false;
++        int diskCacheSizeMb = 0;
++        File adoptableCacheDir = null;
++
++        try (StrictModeContext ignored = StrictModeContext.allowDiskReads()) {
++            SharedPreferences prefs = ContextUtils.getAppSharedPreferences();
++            useAdoptableCache = prefs.getBoolean("Chrome.Gemnium.UseAdoptableCache", false);
++            diskCacheSizeMb = prefs.getInt("Chrome.Gemnium.DiskCacheSizeMb", 0);
++            if (useAdoptableCache) {
++                adoptableCacheDir = resolveAdoptableExternalCacheDir(context);
++            }
++        }
++
++        if (diskCacheSizeMb > 0) {
++            long diskCacheBytes =
++                    Math.min((long) diskCacheSizeMb * 1024L * 1024L, Integer.MAX_VALUE);
++            CommandLine.getInstance()
++                    .appendSwitchWithValue("disk-cache-size", Long.toString(diskCacheBytes));
++        }
++
++        if (adoptableCacheDir != null) {
++            PathUtils.setPrivateDirectoryPath(
++                    null, adoptableCacheDir.getPath(), PRIVATE_DATA_DIRECTORY_SUFFIX, null);
++        } else {
++            PathUtils.setPrivateDataDirectorySuffix(PRIVATE_DATA_DIRECTORY_SUFFIX);
++        }
++    }
++
++    private static @Nullable File resolveAdoptableExternalCacheDir(Context context) {
++        File dataDir = context.getDataDir();
++        File extCacheDir = context.getExternalCacheDir();
++        if (dataDir == null || extCacheDir == null) {
++            return null;
++        }
++        if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(extCacheDir))) {
++            return null;
++        }
++
++        StorageManager storageManager = context.getSystemService(StorageManager.class);
++        if (storageManager != null) {
++            try {
++                UUID dataUuid = storageManager.getUuidForPath(dataDir);
++                UUID extUuid = storageManager.getUuidForPath(extCacheDir);
++                if (!dataUuid.equals(extUuid)) {
++                    return extCacheDir;
++                }
++            } catch (IOException | IllegalArgumentException e) {
++                // Fall back to StatFs capacity comparison below.
++            }
++        }
++
++        try {
++            StatFs internalStat = new StatFs(dataDir.getPath());
++            StatFs externalStat = new StatFs(extCacheDir.getPath());
++            if (internalStat.getTotalBytes() != externalStat.getTotalBytes()) {
++                return extCacheDir;
++            }
++        } catch (IllegalArgumentException e) {
++            return null;
++        }
++        return null;
++    }
++
+     protected void performBrowserProcessPreloading(Context context) {}
+ 
+     public boolean isWebViewProcess() {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/CacheSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/CacheSettings.java
+new file mode 100644
+index 0000000000..d030fff1e3
+--- /dev/null
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/CacheSettings.java
+@@ -0,0 +1,257 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.settings;
++
++import android.content.Context;
++import android.os.Bundle;
++import android.os.Environment;
++import android.os.StatFs;
++import android.os.storage.StorageManager;
++
++import androidx.preference.Preference;
++
++import org.chromium.base.ContextUtils;
++import org.chromium.base.supplier.MonotonicObservableSupplier;
++import org.chromium.base.supplier.ObservableSuppliers;
++import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
++import org.chromium.base.task.AsyncTask;
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.R;
++import org.chromium.chrome.browser.lifetime.ApplicationLifetime;
++import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
++import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
++import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
++import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
++import org.chromium.components.browser_ui.settings.SettingsUtils;
++
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.util.UUID;
++
++/** Fragment containing HTTP and media caching settings. */
++@NullMarked
++public class CacheSettings extends ChromeBaseSettingsFragment
++        implements Preference.OnPreferenceChangeListener {
++    public static final String PREF_USE_ADOPTABLE_CACHE = "use_adoptable_cache";
++    public static final String PREF_DISK_CACHE_SIZE_MB = "disk_cache_size_mb";
++
++    private @Nullable ChromeSwitchPreference mUseAdoptableCachePref;
++    private @Nullable DiskCacheSizePreference mDiskCacheSizePref;
++    private @Nullable Runnable mRestartAction;
++    private final SettableMonotonicObservableSupplier<String> mPageTitle =
++            ObservableSuppliers.createMonotonic();
++
++    public void setRestartAction(Runnable restartAction) {
++        mRestartAction = restartAction;
++    }
++
++    @Override
++    public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
++        mPageTitle.set(getString(R.string.caching_settings_title));
++        SettingsUtils.addPreferencesFromResource(this, R.xml.cache_preferences);
++
++        mUseAdoptableCachePref = findPreference(PREF_USE_ADOPTABLE_CACHE);
++        if (mUseAdoptableCachePref != null) {
++            mUseAdoptableCachePref.setOnPreferenceChangeListener(this);
++        }
++
++        mDiskCacheSizePref = findPreference(PREF_DISK_CACHE_SIZE_MB);
++        if (mDiskCacheSizePref != null) {
++            mDiskCacheSizePref.setOnPreferenceChangeListener(this);
++        }
++
++        updatePreferences();
++    }
++
++    @Override
++    public void onResume() {
++        super.onResume();
++        updatePreferences();
++    }
++
++    @Override
++    public MonotonicObservableSupplier<String> getPageTitle() {
++        return mPageTitle;
++    }
++
++    @Override
++    public @AnimationType int getAnimationType() {
++        return AnimationType.PROPERTY;
++    }
++
++    @Override
++    public @Nullable String getMainMenuKey() {
++        return MainSettings.PREF_CACHING;
++    }
++
++    private void updatePreferences() {
++        if (mUseAdoptableCachePref != null) {
++            boolean adoptableAvailable = isAdoptableStorageAvailable(requireContext());
++            if (!adoptableAvailable) {
++                mUseAdoptableCachePref.setEnabled(false);
++                mUseAdoptableCachePref.setChecked(false);
++                mUseAdoptableCachePref.setSummary(
++                        R.string.use_adoptable_cache_unavailable_summary);
++            } else {
++                boolean useAdoptable =
++                        ChromeSharedPreferences.getInstance()
++                                .readBoolean(
++                                        ChromePreferenceKeys.GEMNIUM_USE_ADOPTABLE_CACHE, false);
++                mUseAdoptableCachePref.setEnabled(true);
++                mUseAdoptableCachePref.setChecked(useAdoptable);
++                mUseAdoptableCachePref.setSummary(
++                        useAdoptable
++                                ? R.string.use_adoptable_cache_enabled_summary
++                                : R.string.use_adoptable_cache_disabled_summary);
++            }
++        }
++
++        if (mDiskCacheSizePref != null) {
++            int cacheSizeMb =
++                    ChromeSharedPreferences.getInstance()
++                            .readInt(ChromePreferenceKeys.GEMNIUM_DISK_CACHE_SIZE_MB, 0);
++            mDiskCacheSizePref.setValueMb(cacheSizeMb);
++        }
++    }
++
++    private static boolean isAdoptableStorageAvailable(Context context) {
++        File dataDir = context.getDataDir();
++        File extCacheDir = context.getExternalCacheDir();
++        if (dataDir == null || extCacheDir == null) {
++            return false;
++        }
++        if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState(extCacheDir))) {
++            return false;
++        }
++
++        StorageManager storageManager = context.getSystemService(StorageManager.class);
++        if (storageManager != null) {
++            try {
++                UUID dataUuid = storageManager.getUuidForPath(dataDir);
++                UUID extUuid = storageManager.getUuidForPath(extCacheDir);
++                if (!dataUuid.equals(extUuid)) {
++                    return true;
++                }
++            } catch (IOException | IllegalArgumentException e) {
++                // Fall back to StatFs capacity comparison below.
++            }
++        }
++
++        try {
++            StatFs internalStat = new StatFs(dataDir.getPath());
++            StatFs externalStat = new StatFs(extCacheDir.getPath());
++            return internalStat.getTotalBytes() != externalStat.getTotalBytes();
++        } catch (IllegalArgumentException e) {
++            return false;
++        }
++    }
++
++    private static void copyDirectoryContents(@Nullable File srcDir, @Nullable File dstDir) {
++        if (srcDir == null || dstDir == null || !srcDir.exists() || !srcDir.isDirectory()) {
++            return;
++        }
++        if (!dstDir.exists()) {
++            dstDir.mkdirs();
++        }
++        File[] children = srcDir.listFiles();
++        if (children == null) {
++            return;
++        }
++        byte[] buffer = new byte[65536];
++        for (File child : children) {
++            File target = new File(dstDir, child.getName());
++            if (child.isDirectory()) {
++                copyDirectoryContents(child, target);
++            } else if (child.isFile()) {
++                try (FileInputStream in = new FileInputStream(child);
++                        FileOutputStream out = new FileOutputStream(target)) {
++                    int read;
++                    while ((read = in.read(buffer)) != -1) {
++                        out.write(buffer, 0, read);
++                    }
++                } catch (IOException e) {
++                    // Ignore transient lock or in-flight files prior to browser restart.
++                }
++            }
++        }
++    }
++
++    private static void purgeDirectoryContents(@Nullable File dir) {
++        if (dir == null || !dir.exists() || !dir.isDirectory()) {
++            return;
++        }
++        File[] children = dir.listFiles();
++        if (children == null) {
++            return;
++        }
++        for (File child : children) {
++            deleteRecursively(child);
++        }
++    }
++
++    private static void deleteRecursively(File file) {
++        if (file.isDirectory()) {
++            File[] children = file.listFiles();
++            if (children != null) {
++                for (File child : children) {
++                    deleteRecursively(child);
++                }
++            }
++        }
++        file.delete();
++    }
++
++    @Override
++    public boolean onPreferenceChange(Preference preference, Object newValue) {
++        String key = preference.getKey();
++        if (PREF_USE_ADOPTABLE_CACHE.equals(key)) {
++            boolean enabled = (boolean) newValue;
++            if (mUseAdoptableCachePref != null) {
++                mUseAdoptableCachePref.setEnabled(false);
++                mUseAdoptableCachePref.setSummary(R.string.use_adoptable_cache_migrating_summary);
++            }
++            Context appContext = ContextUtils.getApplicationContext();
++            File internalCache = appContext.getCacheDir();
++            File externalCache = appContext.getExternalCacheDir();
++            File srcDir = enabled ? internalCache : externalCache;
++            File dstDir = enabled ? externalCache : internalCache;
++
++            new AsyncTask<Boolean>() {
++                @Override
++                protected Boolean doInBackground() {
++                    copyDirectoryContents(srcDir, dstDir);
++                    purgeDirectoryContents(srcDir);
++                    ContextUtils.getAppSharedPreferences()
++                            .edit()
++                            .putBoolean(
++                                    ChromePreferenceKeys.GEMNIUM_USE_ADOPTABLE_CACHE, enabled)
++                            .commit();
++                    return Boolean.TRUE;
++                }
++
++                @Override
++                protected void onPostExecute(Boolean result) {
++                    if (mRestartAction != null) {
++                        mRestartAction.run();
++                    } else {
++                        ApplicationLifetime.terminate(true);
++                    }
++                }
++            }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
++        } else if (PREF_DISK_CACHE_SIZE_MB.equals(key)) {
++            int sizeMb = (int) newValue;
++            ChromeSharedPreferences.getInstance()
++                    .writeInt(ChromePreferenceKeys.GEMNIUM_DISK_CACHE_SIZE_MB, sizeMb);
++        }
++        return true;
++    }
++
++    public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
++            new ChromeBaseSearchIndexProvider(
++                    CacheSettings.class.getName(), R.xml.cache_preferences);
++}
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/DiskCacheSizePreference.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/DiskCacheSizePreference.java
+new file mode 100644
+index 0000000000..7478883042
+--- /dev/null
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/DiskCacheSizePreference.java
+@@ -0,0 +1,89 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.settings;
++
++import android.content.Context;
++import android.util.AttributeSet;
++import android.widget.SeekBar;
++import android.widget.TextView;
++
++import androidx.preference.PreferenceViewHolder;
++
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.R;
++import org.chromium.components.browser_ui.settings.ChromeBasePreference;
++
++/** Custom slider preference for configuring maximum disk cache size in MB without theme NPEs. */
++@NullMarked
++public class DiskCacheSizePreference extends ChromeBasePreference
++        implements SeekBar.OnSeekBarChangeListener {
++    public static final int MAX_MB = 2048;
++    public static final int STEP_MB = 64;
++
++    private int mValueMb;
++    private @Nullable SeekBar mSeekBar;
++    private @Nullable TextView mSummaryView;
++
++    public DiskCacheSizePreference(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        setLayoutResource(R.layout.disk_cache_size_preference);
++        setSelectable(false);
++    }
++
++    public void setValueMb(int valueMb) {
++        int clamped = Math.max(0, Math.min(MAX_MB, (valueMb / STEP_MB) * STEP_MB));
++        mValueMb = clamped;
++        updateSummaryText(clamped);
++        if (mSeekBar != null) {
++            mSeekBar.setProgress(clamped / STEP_MB);
++        }
++    }
++
++    private void updateSummaryText(int sizeMb) {
++        CharSequence text =
++                sizeMb <= 0
++                        ? getContext().getString(R.string.disk_cache_size_default_summary)
++                        : getContext().getString(R.string.disk_cache_size_custom_summary, sizeMb);
++        setSummary(text);
++        if (mSummaryView != null) {
++            mSummaryView.setText(text);
++        }
++    }
++
++    @Override
++    public void onBindViewHolder(PreferenceViewHolder holder) {
++        super.onBindViewHolder(holder);
++        mSummaryView = (TextView) holder.findViewById(android.R.id.summary);
++        mSeekBar = (SeekBar) holder.findViewById(R.id.cache_size_seekbar);
++        if (mSeekBar != null) {
++            mSeekBar.setOnSeekBarChangeListener(null);
++            mSeekBar.setMax(MAX_MB / STEP_MB);
++            mSeekBar.setProgress(mValueMb / STEP_MB);
++            mSeekBar.setEnabled(isEnabled());
++            mSeekBar.setOnSeekBarChangeListener(this);
++        }
++        updateSummaryText(mValueMb);
++    }
++
++    @Override
++    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
++        if (!fromUser) return;
++        int snappedMb = progress * STEP_MB;
++        mValueMb = snappedMb;
++        updateSummaryText(snappedMb);
++    }
++
++    @Override
++    public void onStartTrackingTouch(SeekBar seekBar) {}
++
++    @Override
++    public void onStopTrackingTouch(SeekBar seekBar) {
++        int snappedMb = seekBar.getProgress() * STEP_MB;
++        mValueMb = snappedMb;
++        updateSummaryText(snappedMb);
++        callChangeListener(snappedMb);
++    }
++}
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
+index 3e444cc051..cf3b0eb6bd 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/FragmentDependencyProvider.java
+@@ -271,6 +271,9 @@ public class FragmentDependencyProvider extends FragmentManager.FragmentLifecycl
+         if (fragment instanceof LanguageSettings languageSettings) {
+             languageSettings.setRestartAction(() -> ApplicationLifetime.terminate(true));
+         }
++        if (fragment instanceof CacheSettings cacheSettings) {
++            cacheSettings.setRestartAction(() -> ApplicationLifetime.terminate(true));
++        }
+         if (fragment instanceof PrivacyGuideFragment pgFragment) {
+             pgFragment.setBottomSheetControllerSupplier(mBottomSheetControllerSupplier);
+         }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
+index 3c9b474bbc..c29cb4b1ac 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
+@@ -133,6 +133,7 @@ public class MainSettings extends ChromeBaseSettingsFragment
+     public static final String PREF_PRIVACY = "privacy";
+     public static final String PREF_NOTIFICATIONS = "notifications";
+     public static final String PREF_DOWNLOADS = "downloads";
++    public static final String PREF_CACHING = "caching";
+     public static final String PREF_DEVELOPER = "developer";
+     public static final String PREF_SAFETY_HUB = "safety_hub";
+     public static final String PREF_ADDRESS_BAR = "address_bar";
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsFragmentRegistry.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsFragmentRegistry.java
+index 6dbae13e08..d31bb2f110 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsFragmentRegistry.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsFragmentRegistry.java
+@@ -473,6 +473,7 @@ public class SettingsFragmentRegistry {
+                 SelectLanguageFragment.NeverTranslateLanguagePickerFragment.class);
+ 
+         registerMapping("/downloads", DownloadSettings.class);
++        registerMapping("/caching", CacheSettings.class);
+ 
+         // About & Developer
+         registerMapping("/about", AboutChromeSettings.class);
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIaArmHelper.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIaArmHelper.java
+index a6b50c4774..f5fb0bf2ae 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIaArmHelper.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIaArmHelper.java
+@@ -129,6 +129,7 @@ public final class SettingsIaArmHelper {
+                         List.of(
+                                 MainSettings.PREF_LANGUAGES,
+                                 MainSettings.PREF_DOWNLOADS,
++                                MainSettings.PREF_CACHING,
+                                 MainSettings.PREF_ACCESSIBILITY,
+                                 MainSettings.PREF_DEVELOPER,
+                                 MainSettings.PREF_ABOUT_CHROME)));
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIconFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIconFactory.java
+index 893145ec5c..eaafb5c568 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIconFactory.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsIconFactory.java
+@@ -96,6 +96,9 @@ public final class SettingsIconFactory {
+                     Map.entry(
+                             MainSettings.PREF_DOWNLOADS,
+                             new RowIcon(R.drawable.settings_download_24dp, IconColor.NEUTRAL)),
++                    Map.entry(
++                            MainSettings.PREF_CACHING,
++                            new RowIcon(R.drawable.settings_download_24dp, IconColor.NEUTRAL)),
+                     Map.entry(
+                             MainSettings.PREF_ACCESSIBILITY,
+                             new RowIcon(R.drawable.settings_accessibility_24dp, IconColor.NEUTRAL)),
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SearchIndexProviderRegistry.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SearchIndexProviderRegistry.java
+index c4613ba9fd..28bb0403b7 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SearchIndexProviderRegistry.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SearchIndexProviderRegistry.java
+@@ -31,6 +31,7 @@ import org.chromium.chrome.browser.glic.settings.GlicSettings;
+ import org.chromium.chrome.browser.homepage.settings.HomepageSettings;
+ import org.chromium.chrome.browser.image_descriptions.ImageDescriptionsSettings;
+ import org.chromium.chrome.browser.language.settings.LanguageSettings;
++import org.chromium.chrome.browser.settings.CacheSettings;
+ import org.chromium.chrome.browser.night_mode.settings.ThemeSettingsFragment;
+ import org.chromium.chrome.browser.prefetch.settings.PreloadPagesSettingsFragment;
+ import org.chromium.chrome.browser.privacy.secure_dns.SecureDnsSettings;
+@@ -143,6 +144,7 @@ public final class SearchIndexProviderRegistry {
+                     ManageSyncSettings.SEARCH_INDEX_DATA_PROVIDER,
+                     ThemeSettingsFragment.SEARCH_INDEX_DATA_PROVIDER,
+                     DownloadSettings.SEARCH_INDEX_DATA_PROVIDER,
++                    CacheSettings.SEARCH_INDEX_DATA_PROVIDER,
+                     DeveloperSettings.SEARCH_INDEX_DATA_PROVIDER,
+                     TracingSettings.SEARCH_INDEX_DATA_PROVIDER,
+                     TracingCategoriesSettings.SEARCH_INDEX_DATA_PROVIDER);
+diff --git a/chrome/browser/preferences/android/java/src/org/chromium/chrome/browser/preferences/ChromePreferenceKeys.java b/chrome/browser/preferences/android/java/src/org/chromium/chrome/browser/preferences/ChromePreferenceKeys.java
+index 97661ecf33..53babf4727 100644
+--- a/chrome/browser/preferences/android/java/src/org/chromium/chrome/browser/preferences/ChromePreferenceKeys.java
++++ b/chrome/browser/preferences/android/java/src/org/chromium/chrome/browser/preferences/ChromePreferenceKeys.java
+@@ -879,6 +879,9 @@ public final class ChromePreferenceKeys {
+     public static final String SEND_TAB_TO_SELF_NEXT_NOTIFICATION_ID =
+             "send_tab_to_self.notification.next_id";
+ 
++    public static final String GEMNIUM_USE_ADOPTABLE_CACHE = "Chrome.Gemnium.UseAdoptableCache";
++    public static final String GEMNIUM_DISK_CACHE_SIZE_MB = "Chrome.Gemnium.DiskCacheSizeMb";
++
+     public static final String SETTINGS_DEVELOPER_ENABLED = "developer";
+     public static final String SETTINGS_DEVELOPER_TRACING_CATEGORIES = "tracing_categories";
+     public static final String SETTINGS_DEVELOPER_TRACING_MODE = "tracing_mode";
+@@ -1358,6 +1361,8 @@ public final class ChromePreferenceKeys {
+                 SEARCH_ENGINE_CHOICE_REQUESTED_TIMESTAMP,
+                 SEND_TAB_TO_SELF_ACTIVE_NOTIFICATIONS,
+                 SEND_TAB_TO_SELF_NEXT_NOTIFICATION_ID,
++                GEMNIUM_DISK_CACHE_SIZE_MB,
++                GEMNIUM_USE_ADOPTABLE_CACHE,
+                 SETTINGS_DEVELOPER_ENABLED,
+                 SETTINGS_DEVELOPER_TRACING_CATEGORIES,
+                 SETTINGS_DEVELOPER_TRACING_MODE,
+diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
+index cbdc5e1302..15444bf2a6 100644
+--- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
++++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
+@@ -2247,6 +2247,33 @@ Your Google account may have other forms of browsing history like searches and a
+       <message name="IDS_AUTO_OPEN_PDF_ENABLED_DESCRIPTION" desc="Description for preference that allows other apps to automatically open a pdf after download completion if the download is triggered by an external app.">
+         Downloaded PDFs automatically open with one of the PDF viewers on your device
+       </message>
++      <message name="IDS_CACHING_SETTINGS_TITLE" desc="Title for top-level Caching settings screen.">
++        Caching
++      </message>
++      <message name="IDS_USE_ADOPTABLE_CACHE_TITLE" desc="Title for toggle that routes browser HTTP and media cache onto adopted external storage.">
++        Use SD card for caching
++      </message>
++      <message name="IDS_USE_ADOPTABLE_CACHE_ENABLED_SUMMARY" desc="Summary when browser cache is stored on adopted external storage.">
++        Storing HTTP and media cache on adopted SD card (copies cache and restarts the browser on change)
++      </message>
++      <message name="IDS_USE_ADOPTABLE_CACHE_DISABLED_SUMMARY" desc="Summary when browser cache is stored on internal storage while adopted storage is available.">
++        Storing HTTP and media cache on internal storage (copies cache and restarts the browser on change)
++      </message>
++      <message name="IDS_USE_ADOPTABLE_CACHE_MIGRATING_SUMMARY" desc="Summary shown while copying browser cache to the selected storage volume prior to restart.">
++        Copying cache to selected storage; the browser will restart…
++      </message>
++      <message name="IDS_USE_ADOPTABLE_CACHE_UNAVAILABLE_SUMMARY" desc="Summary when no adopted external storage volume is detected.">
++        Unavailable (no adopted SD card detected; using internal storage)
++      </message>
++      <message name="IDS_DISK_CACHE_SIZE_TITLE" desc="Title for slider controlling maximum HTTP disk cache size in megabytes.">
++        Disk cache limit
++      </message>
++      <message name="IDS_DISK_CACHE_SIZE_DEFAULT_SUMMARY" desc="Summary when disk cache size uses Chromium automatic default sizing.">
++        Default (automatic)
++      </message>
++      <message name="IDS_DISK_CACHE_SIZE_CUSTOM_SUMMARY" desc="Summary showing the user-configured maximum disk cache size in megabytes.">
++        <ph name="SIZE_MB">%1$d<ex>512</ex></ph> MB (takes effect on next browser restart)
++      </message>
+       <message name="IDS_AUTO_OPEN_PDF_ENABLED_WITH_APP_DESCRIPTION" desc="Description for preference that allows another app to automatically open a pdf after download completion if the download is triggered by an external app.">
+         Downloaded PDFs automatically open with <ph name="APP_NAME">%1$s<ex>Drive PDF Viewer</ex></ph>
+       </message>
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
+index fb40dea710..a8e9231715 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
+@@ -2219,4 +2219,13 @@ Wenn du diese Einstellung ändern möchtest, <ph name="BEGIN_LINK" />lösche die
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> Tabs</translation>
+ <translation id="996149300115483134">Feedkartenmenü ist geschlossen</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, Inkognitotab</translation>
++<translation id="204189168195920237">Zwischenspeicher</translation>
++<translation id="8395079798731074378">SD-Karte für Cache verwenden</translation>
++<translation id="6064606152459716713">HTTP- und Mediencache wird auf der eingebundenen SD-Karte gespeichert (kopiert Cache und startet den Browser bei Änderung neu)</translation>
++<translation id="6888448661330960411">HTTP- und Mediencache wird im internen Speicher abgelegt (kopiert Cache und startet den Browser bei Änderung neu)</translation>
++<translation id="5269013776332980665">Cache wird in den ausgewählten Speicher kopiert; der Browser wird neu gestartet…</translation>
++<translation id="5710859472645287511">Nicht verfügbar (keine eingebundene SD-Karte erkannt; interner Speicher wird verwendet)</translation>
++<translation id="9183043509202447661">Festplattencache-Limit</translation>
++<translation id="5929144266076601293">Standard (automatisch)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (wird beim nächsten Browser-Neustart wirksam)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
+index 8b67a37c7d..06dda126c1 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
+@@ -2219,4 +2219,13 @@ To change this setting, <ph name="BEGIN_LINK" />delete the Gemnium data in your
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> tabs</translation>
+ <translation id="996149300115483134">Feed card menu is closed</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, Incognito tab</translation>
++<translation id="204189168195920237">Caching</translation>
++<translation id="8395079798731074378">Use SD card for caching</translation>
++<translation id="6064606152459716713">Storing HTTP and media cache on adopted SD card (copies cache and restarts the browser on change)</translation>
++<translation id="6888448661330960411">Storing HTTP and media cache on internal storage (copies cache and restarts the browser on change)</translation>
++<translation id="5269013776332980665">Copying cache to selected storage; the browser will restart…</translation>
++<translation id="5710859472645287511">Unavailable (no adopted SD card detected; using internal storage)</translation>
++<translation id="9183043509202447661">Disk cache limit</translation>
++<translation id="5929144266076601293">Default (automatic)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (takes effect on next browser restart)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
+index 09430a23db..13e8281570 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
+@@ -2219,4 +2219,13 @@ Para cambiar este parámetro de configuración, <ph name="BEGIN_LINK" />borra lo
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> pestañas</translation>
+ <translation id="996149300115483134">Se cerró el menú de la tarjeta de feed</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, pestaña de incógnito</translation>
++<translation id="204189168195920237">Almacenamiento en caché</translation>
++<translation id="8395079798731074378">Usar tarjeta SD para la caché</translation>
++<translation id="6064606152459716713">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (copia la caché y reinicia el navegador al cambiar)</translation>
++<translation id="6888448661330960411">Guardando la caché HTTP y multimedia en el almacenamiento interno (copia la caché y reinicia el navegador al cambiar)</translation>
++<translation id="5269013776332980665">Copiando la caché al almacenamiento seleccionado; el navegador se reiniciará…</translation>
++<translation id="5710859472645287511">No disponible (no se detectó una tarjeta SD adoptada; se usa el almacenamiento interno)</translation>
++<translation id="9183043509202447661">Límite de caché en disco</translation>
++<translation id="5929144266076601293">Predeterminado (automático)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (se aplicará en el próximo reinicio del navegador)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
+index 5cbe4d81e1..9b23e57c1a 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
+@@ -2219,4 +2219,13 @@ Para cambiar este ajuste, <ph name="BEGIN_LINK" />elimina los datos de Gemnium d
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> pestañas</translation>
+ <translation id="996149300115483134">El menú de la tarjeta del feed está cerrado</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, pestaña de Incógnito</translation>
++<translation id="204189168195920237">Almacenamiento en caché</translation>
++<translation id="8395079798731074378">Usar tarjeta SD para la caché</translation>
++<translation id="6064606152459716713">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (copia la caché y reinicia el navegador al cambiar)</translation>
++<translation id="6888448661330960411">Guardando la caché HTTP y multimedia en el almacenamiento interno (copia la caché y reinicia el navegador al cambiar)</translation>
++<translation id="5269013776332980665">Copiando la caché al almacenamiento seleccionado; el navegador se reiniciará…</translation>
++<translation id="5710859472645287511">No disponible (no se detectó ninguna tarjeta SD adoptada; usando almacenamiento interno)</translation>
++<translation id="9183043509202447661">Límite de caché en disco</translation>
++<translation id="5929144266076601293">Predeterminado (automático)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (surte efecto en el próximo reinicio del navegador)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
+index a1340d8f39..684218268e 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
+@@ -2219,4 +2219,13 @@ Pour modifier ce paramètre, <ph name="BEGIN_LINK" />supprimez les données Gemn
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> onglets</translation>
+ <translation id="996149300115483134">Le menu de la carte de flux est fermé</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, onglet de navigation privée</translation>
++<translation id="204189168195920237">Mise en cache</translation>
++<translation id="8395079798731074378">Utiliser la carte SD pour le cache</translation>
++<translation id="6064606152459716713">Stockage du cache HTTP et multimédia sur la carte SD adoptée (copie le cache et redémarre le navigateur après modification)</translation>
++<translation id="6888448661330960411">Stockage du cache HTTP et multimédia sur le stockage interne (copie le cache et redémarre le navigateur après modification)</translation>
++<translation id="5269013776332980665">Copie du cache vers le stockage sélectionné ; le navigateur va redémarrer…</translation>
++<translation id="5710859472645287511">Indisponible (aucune carte SD adoptée détectée ; utilisation du stockage interne)</translation>
++<translation id="9183043509202447661">Limite du cache disque</translation>
++<translation id="5929144266076601293">Par défaut (automatique)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> Mo (prend effet au prochain redémarrage du navigateur)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
+index 21d07e104b..4526d4f691 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
+@@ -2219,4 +2219,13 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK" />elimina i dati di Ge
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> schede</translation>
+ <translation id="996149300115483134">Menu scheda feed chiuso</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, scheda Incognito</translation>
++<translation id="204189168195920237">Cache</translation>
++<translation id="8395079798731074378">Usa scheda SD per la cache</translation>
++<translation id="6064606152459716713">Archiviazione della cache HTTP e multimediale sulla scheda SD adottata (copia la cache e riavvia il browser alla modifica)</translation>
++<translation id="6888448661330960411">Archiviazione della cache HTTP e multimediale nella memoria interna (copia la cache e riavvia il browser alla modifica)</translation>
++<translation id="5269013776332980665">Copia della cache nella memoria selezionata; il browser verrà riavviato…</translation>
++<translation id="5710859472645287511">Non disponibile (nessuna scheda SD adottata rilevata; uso della memoria interna)</translation>
++<translation id="9183043509202447661">Limite cache su disco</translation>
++<translation id="5929144266076601293">Predefinito (automatico)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (ha effetto al prossimo riavvio del browser)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
+index 4965603971..60bb7b4045 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
+@@ -2219,4 +2219,13 @@ Gemnium を使いやすくするためにデータを使用するその他の設
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> 個のタブ</translation>
+ <translation id="996149300115483134">フィードカード メニューは閉じています</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />、シークレット タブ</translation>
++<translation id="204189168195920237">キャッシュ</translation>
++<translation id="8395079798731074378">キャッシュに SD カードを使用</translation>
++<translation id="6064606152459716713">HTTP とメディアのキャッシュを内部ストレージ化した SD カードに保存します（変更時にキャッシュをコピーしてブラウザを再起動）</translation>
++<translation id="6888448661330960411">HTTP とメディアのキャッシュを内部ストレージに保存します（変更時にキャッシュをコピーしてブラウザを再起動）</translation>
++<translation id="5269013776332980665">選択したストレージにキャッシュをコピーしています。ブラウザを再起動します…</translation>
++<translation id="5710859472645287511">利用不可（内部ストレージ化された SD カードが見つかりません。内部ストレージを使用します）</translation>
++<translation id="9183043509202447661">ディスクキャッシュの上限</translation>
++<translation id="5929144266076601293">デフォルト（自動）</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB（次回のブラウザ再起動時に有効になります）</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
+index 7f68980c32..874e24feb7 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
+@@ -2219,4 +2219,13 @@ Gemnium 환경을 개선하는 데 데이터를 사용하는 설정을 더 보
+ <translation id="992745192656291733">탭 <ph name="TAB_COUNT" />개</translation>
+ <translation id="996149300115483134">피드 카드 메뉴가 닫힘</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, 시크릿 탭</translation>
++<translation id="204189168195920237">캐싱</translation>
++<translation id="8395079798731074378">캐시에 SD 카드 사용</translation>
++<translation id="6064606152459716713">내부 저장소로 통합된 SD 카드에 HTTP 및 미디어 캐시 저장(변경 시 캐시 복사 후 브라우저 다시 시작)</translation>
++<translation id="6888448661330960411">내부 저장소에 HTTP 및 미디어 캐시 저장(변경 시 캐시 복사 후 브라우저 다시 시작)</translation>
++<translation id="5269013776332980665">선택한 저장소로 캐시 복사 중입니다. 브라우저가 다시 시작됩니다…</translation>
++<translation id="5710859472645287511">사용 불가(통합된 SD 카드가 감지되지 않음, 내부 저장소 사용)</translation>
++<translation id="9183043509202447661">디스크 캐시 한도</translation>
++<translation id="5929144266076601293">기본값(자동)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" />MB(다음 브라우저 다시 시작 시 적용됨)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
+index 77ce85ee1f..61661ff40e 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
+@@ -2219,4 +2219,13 @@ Als je deze instelling wilt wijzigen, <ph name="BEGIN_LINK" />verwijder je de Ge
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> tabbladen</translation>
+ <translation id="996149300115483134">Feedkaartmenu is gesloten</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, incognitotabblad</translation>
++<translation id="204189168195920237">Caching</translation>
++<translation id="8395079798731074378">SD-kaart gebruiken voor cache</translation>
++<translation id="6064606152459716713">HTTP- en mediacache opslaan op geadopteerde SD-kaart (kopieert cache en herstart de browser bij wijziging)</translation>
++<translation id="6888448661330960411">HTTP- en mediacache opslaan op interne opslag (kopieert cache en herstart de browser bij wijziging)</translation>
++<translation id="5269013776332980665">Cache kopiëren naar geselecteerde opslag; de browser wordt opnieuw opgestart…</translation>
++<translation id="5710859472645287511">Niet beschikbaar (geen geadopteerde SD-kaart gedetecteerd; interne opslag wordt gebruikt)</translation>
++<translation id="9183043509202447661">Limiet schijfcache</translation>
++<translation id="5929144266076601293">Standaard (automatisch)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (wordt van kracht bij volgende herstart van de browser)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
+index d7ba9aeee2..a5d1d162e7 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
+@@ -2219,4 +2219,13 @@ Aby zmienić to ustawienie, <ph name="BEGIN_LINK" />wyczyść dane Gemnium na sw
+ <translation id="992745192656291733">Liczba kart: <ph name="TAB_COUNT" /></translation>
+ <translation id="996149300115483134">Menu karty kanału jest zamknięte</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, karta incognito</translation>
++<translation id="204189168195920237">Pamięć podręczna</translation>
++<translation id="8395079798731074378">Użyj karty SD do buforowania</translation>
++<translation id="6064606152459716713">Przechowywanie pamięci podręcznej HTTP i multimediów na zaadoptowanej karcie SD (kopiuje pamięć i uruchamia ponownie przeglądarkę po zmianie)</translation>
++<translation id="6888448661330960411">Przechowywanie pamięci podręcznej HTTP i multimediów w pamięci wewnętrznej (kopiuje pamięć i uruchamia ponownie przeglądarkę po zmianie)</translation>
++<translation id="5269013776332980665">Kopiowanie pamięci podręcznej do wybranej lokalizacji; przeglądarka zostanie uruchomiona ponownie…</translation>
++<translation id="5710859472645287511">Niedostępne (nie wykryto zaadoptowanej karty SD; używana jest pamięć wewnętrzna)</translation>
++<translation id="9183043509202447661">Limit pamięci podręcznej dysku</translation>
++<translation id="5929144266076601293">Domyślny (automatyczny)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (zacznie obowiązywać po ponownym uruchomieniu przeglądarki)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
+index 0722de2a5d..60634163fb 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
+@@ -2220,4 +2220,13 @@ Para mudar essa configuração, <ph name="BEGIN_LINK" />exclua os dados do Gemni
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> guias</translation>
+ <translation id="996149300115483134">O menu do card do feed está fechado</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" /> (guia anônima)</translation>
++<translation id="204189168195920237">Cache</translation>
++<translation id="8395079798731074378">Usar cartão SD para cache</translation>
++<translation id="6064606152459716713">Armazenando cache HTTP e de mídia no cartão SD adotado (copia o cache e reinicia o navegador ao alterar)</translation>
++<translation id="6888448661330960411">Armazenando cache HTTP e de mídia no armazenamento interno (copia o cache e reinicia o navegador ao alterar)</translation>
++<translation id="5269013776332980665">Copiando cache para o armazenamento selecionado; o navegador será reiniciado…</translation>
++<translation id="5710859472645287511">Indisponível (nenhum cartão SD adotado detectado; usando armazenamento interno)</translation>
++<translation id="9183043509202447661">Limite de cache em disco</translation>
++<translation id="5929144266076601293">Padrão (automático)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (entra em vigor na próxima reinicialização do navegador)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
+index d57689b857..63a6766b39 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
+@@ -2219,4 +2219,13 @@ Para alterar esta definição, <ph name="BEGIN_LINK" />elimine os dados do Gemni
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> separadores</translation>
+ <translation id="996149300115483134">O menu do cartão do feed está fechado.</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />, separador de navegação anónima</translation>
++<translation id="204189168195920237">Cache</translation>
++<translation id="8395079798731074378">Utilizar cartão SD para cache</translation>
++<translation id="6064606152459716713">A armazenar cache HTTP e de multimédia no cartão SD adotado (copia a cache e reinicia o navegador ao alterar)</translation>
++<translation id="6888448661330960411">A armazenar cache HTTP e de multimédia no armazenamento interno (copia a cache e reinicia o navegador ao alterar)</translation>
++<translation id="5269013776332980665">A copiar a cache para o armazenamento selecionado; o navegador será reiniciado…</translation>
++<translation id="5710859472645287511">Indisponível (nenhum cartão SD adotado detetado; a utilizar armazenamento interno)</translation>
++<translation id="9183043509202447661">Limite da cache em disco</translation>
++<translation id="5929144266076601293">Predefinição (automático)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB (entra em vigor no próximo reinício do navegador)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
+index 053e871aa5..2058f8911b 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
+@@ -2219,4 +2219,13 @@
+ <translation id="992745192656291733">Вкладок: <ph name="TAB_COUNT" /></translation>
+ <translation id="996149300115483134">Меню карточки из ленты закрыто</translation>
+ <translation id="99907655649633293">Вкладка инкогнито "<ph name="TAB_TITLE" />"</translation>
++<translation id="204189168195920237">Кэширование</translation>
++<translation id="8395079798731074378">Использовать SD-карту для кэша</translation>
++<translation id="6064606152459716713">Хранение HTTP- и медиакэша на подключенной SD-карте (копирует кэш и перезапускает браузер при изменении)</translation>
++<translation id="6888448661330960411">Хранение HTTP- и медиакэша во внутренней памяти (копирует кэш и перезапускает браузер при изменении)</translation>
++<translation id="5269013776332980665">Копирование кэша в выбранное хранилище; браузер будет перезапущен…</translation>
++<translation id="5710859472645287511">Недоступно (подключенная SD-карта не обнаружена; используется внутренняя память)</translation>
++<translation id="9183043509202447661">Лимит дискового кэша</translation>
++<translation id="5929144266076601293">По умолчанию (автоматически)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> МБ (вступит в силу после перезапуска браузера)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
+index 96a743d9aa..84b06db553 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
+@@ -2219,4 +2219,13 @@
+ <translation id="992745192656291733">Вкладок: <ph name="TAB_COUNT" /></translation>
+ <translation id="996149300115483134">Меню картки зі стрічки закрито</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" /> (анонімна вкладка)</translation>
++<translation id="204189168195920237">Кешування</translation>
++<translation id="8395079798731074378">Використовувати SD-карту для кешу</translation>
++<translation id="6064606152459716713">Зберігання HTTP- та медіакешу на адаптованій SD-карті (копіює кеш і перезапускає браузер після зміни)</translation>
++<translation id="6888448661330960411">Зберігання HTTP- та медіакешу у внутрішній пам’яті (копіює кеш і перезапускає браузер після зміни)</translation>
++<translation id="5269013776332980665">Копіювання кешу до вибраного сховища; браузер буде перезапущено…</translation>
++<translation id="5710859472645287511">Недоступно (адаптовану SD-карту не виявлено; використовується внутрішня пам’ять)</translation>
++<translation id="9183043509202447661">Ліміт дискового кешу</translation>
++<translation id="5929144266076601293">За замовчуванням (автоматично)</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> МБ (набуде чинності після перезапуску браузера)</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
+index e41e9176ba..2c159c5a0b 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
+@@ -2217,4 +2217,13 @@
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> 个标签页</translation>
+ <translation id="996149300115483134">动态卡片上的菜单已关闭</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />，无痕式标签页</translation>
++<translation id="204189168195920237">缓存</translation>
++<translation id="8395079798731074378">使用 SD 卡进行缓存</translation>
++<translation id="6064606152459716713">将 HTTP 和媒体缓存存储在已合并的 SD 卡上（更改时将复制缓存并重启浏览器）</translation>
++<translation id="6888448661330960411">将 HTTP 和媒体缓存存储在内部存储空间中（更改时将复制缓存并重启浏览器）</translation>
++<translation id="5269013776332980665">正在将缓存复制到所选存储空间，浏览器即将重启…</translation>
++<translation id="5710859472645287511">不可用（未检测到已合并的 SD 卡；正在使用内部存储空间）</translation>
++<translation id="9183043509202447661">磁盘缓存上限</translation>
++<translation id="5929144266076601293">默认（自动）</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB（下次重启浏览器时生效）</translation>
+ </translationbundle>
+\ No newline at end of file
+diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
+index 4fccd72e13..03b5dd46ab 100644
+--- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
++++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
+@@ -2219,4 +2219,13 @@
+ <translation id="992745192656291733"><ph name="TAB_COUNT" /> 個分頁</translation>
+ <translation id="996149300115483134">已關閉動態消息資訊卡選單</translation>
+ <translation id="99907655649633293"><ph name="TAB_TITLE" />，無痕分頁</translation>
++<translation id="204189168195920237">快取</translation>
++<translation id="8395079798731074378">使用 SD 卡進行快取</translation>
++<translation id="6064606152459716713">將 HTTP 與媒體快取儲存在已合併的 SD 卡上（變更時會複製快取並重新啟動瀏覽器）</translation>
++<translation id="6888448661330960411">將 HTTP 與媒體快取儲存在內部儲存空間中（變更時會複製快取並重新啟動瀏覽器）</translation>
++<translation id="5269013776332980665">正在將快取複製到選取的儲存空間，瀏覽器即將重新啟動…</translation>
++<translation id="5710859472645287511">無法使用（未偵測到已合併的 SD 卡；目前使用內部儲存空間）</translation>
++<translation id="9183043509202447661">磁碟快取上限</translation>
++<translation id="5929144266076601293">預設（自動）</translation>
++<translation id="7099644354662904888"><ph name="SIZE_MB" /> MB（將於下次重新啟動瀏覽器時生效）</translation>
+ </translationbundle>
+\ No newline at end of file
