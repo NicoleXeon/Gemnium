@@ -4,37 +4,13 @@
 
 # Gemnium Browser
 
-Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android (`arm64-v8.2a`, package ID `com.gemnium.browser`) engineered for responsive performance, privacy, and native desktop extension support on phone handsets.
+Gemnium is a lean, de-Googled Chromium browser for Android (`com.gemnium.browser`) that runs full desktop Manifest V3 extensions on phone handsets without Google sign-in, telemetry, or background phone-home traffic.
 
-Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture (currently tracking `160.0.8195.35`) and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
+Rather than maintaining a heavy C++ fork that lags months behind upstream security fixes, Gemnium builds directly on upstream Chromium's `is_desktop_android` target (currently tracking `160.0.8195.35`) with a small, auditable Java/XML patchset. You get stock Chromium speed and site compatibility, desktop extensions inside the 3-dot menu, native HTML bookmark import/export, and optional adopted SD card caching.
 
-> **Hardware Requirement (`ARMv8.2-A`+):** Starting with Chromium M160 (`160.0.8195.35`), upstream's `is_desktop_android` target compiles C++ and Rust code with unconditional ARMv8.2-A instructions (`LSE`, `LRCPC`, `DotProd`, and `FP16`). Official Gemnium binaries follow upstream Chromium's baseline and require a 64-bit SoC from roughly 2018 or newer (Snapdragon 845/710+, Kirin 980+, Exynos 9810+, Tensor, or Dimensity). Older ARMv8.0-A handsets (such as Kirin 970 or Snapdragon 835/660) will crash on launch with `SIGILL`. Gemnium aims to track upstream Chromium security patches as closely as possible, and as a one-woman army on an aging Xeon workstation (~8 hours per cold compile, plus several hours on every upstream minor update that would be doubled), building and auditing dual `arm64-v8a` and `arm64-v8.2a` release trees is simply not sustainable—so official releases align roughly with the active LineageOS device lifecycle. If you want to run Gemnium on legacy ARMv8.0-A hardware, clone this repository, enable `patches/00-armv8a-compat.patch.disabled`, and compile your own build (see [Building for Legacy ARMv8.0-A Handsets](#building-for-legacy-armv80-a-handsets)).
+**[Download APK (GitHub Releases)](https://github.com/NicoleXeon/Gemnium/releases)** &nbsp;|&nbsp; **[Add to Obtainium (One-Click Import)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.gemnium.browser%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNicoleXeon%2FGemnium%22%2C%22author%22%3A%22NicoleXeon%22%2C%22name%22%3A%22Gemnium%22%7D)**
 
-
-## Philosophy
-Gemnium is built around a simple rule: **a browser should be something you can actually use every day without it getting in your way, while keeping Google telemetry strictly at bay.**
-
-Aggressive privacy forks often pile on hundreds of brittle C++ patches that lag months behind upstream security releases, break desktop add-ons, or cause random crashes on real-world sites. Gemnium takes the opposite approach: stay close to upstream Chromium's current stable milestone, keep the patchset surgical and transparent, let modern Manifest V3 extensions work out of the box, and strip out Google's background services, trackers, and phone-home endpoints so the browser stays fast, reliable, and quiet on the wire.
-
-Because long-term maintainability comes first, **issues and pull requests asking to add new UI elements, built-in adblockers, or bespoke features to the C++ or Java codebase will be closed without merging.** If you want extra functionality, install a Manifest V3 extension or write a lightweight one yourself. Keeping customization in sandboxed JavaScript means a single **Clear storage** tap brings the browser right back to stock without bloating the core engine. If you want a heavily modified Chromium build, you are welcome to clone this repository, apply your own patches, and publish your own fork. Bug reports, upstream rebase fixes, and telemetry regression catches are always welcome.
-
-**Who This Is For (And Who Should Walk Away):** Gemnium is built for _tech-savvy_ people who care about software freedom, network hygiene, and keeping their browsing data off third-party telemetry servers. We stay current with upstream security patches, and we rip out Google/Firebase/AdServices baggage and cloud Safe Browsing lookups so your activity isn't being shipped out to external servers for profiling and data harvesting.
-  
-But the internet is a hostile place, and stripping out cloud reputation checks changes the risk profile. Gemnium isn't designed to hold your hand or act as a safety net for careless browsing. If you don't know your way around the internet, stick to a mainstream browser that provides those guardrails by default. If you do know your way around and want a lean, de-Googled Chromium build under your own control and that doesn't phone home, welcome aboard.
-
-## Key Features
-
-- **Blazing Fast & Lean:** Strips unnecessary Google account/sync overhead and field trial bloat so cold launches and page loads feel snappy and responsive compared to stock browser bloat.
-- **Trimmed APK Footprint (~281 MiB):** Disables unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`), disables grammatical gender translation variants, and filters Android resource and `.pak` packaging down to 46 core locales (`06-slim-locales.patch`), cutting ~70 MB off the stock build (~137 MiB compressed transfer size).
-- **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
-- **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
-- **Configurable Disk & Adoptable SD Cache (Upcoming in `160.0.8195.35-r2`):** Adds a top-level **Caching** settings screen (`07-adoptable-cache.patch`) to offload HTTP and media cache writes onto adopted SD storage while keeping the `isolatedProcess` sandbox intact on internal `/data`, alongside a custom `--disk-cache-size` slider.
-- **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
-- **Clean Manifest & Zero Trackers:** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
-- **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
-- **Third-Party Autofill Support:** Works cleanly with Android Autofill providers such as Bitwarden and self-hosted Vaultwarden instances (for increased privacy).
-- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround patch for Qualcomm Adreno devices.
-- **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with ccache integration and shallow tag sync.
+> **Device Compatibility (`ARMv8.2-A`+):** Official binaries require a 64-bit SoC from roughly 2018 or newer (Snapdragon 845/710+, Kirin 980+, Exynos 9810+, Tensor, or Dimensity). See [Device Compatibility & Legacy Builds](#device-compatibility--legacy-builds) if you run older ARMv8.0-A hardware.
 
 ## Screenshots
 
@@ -46,6 +22,19 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg" alt="About Gemnium 159.0.8154.33-r5" width="240" />
 </p>
 
+## Key Features
+
+- **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
+- **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
+- **Clean Manifest & Zero Trackers:** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
+- **Fast & Lean (~281 MiB APK):** Strips Google account/sync overhead and field trial bloat, disables unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`), disables grammatical gender translation variants, and filters Android resource and `.pak` packaging down to 46 core locales (`06-slim-locales.patch`), cutting ~70 MB off the stock build (~137 MiB compressed transfer size).
+- **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
+- **Configurable Disk & Adoptable SD Cache (Upcoming in `160.0.8195.35-r2`):** Adds a top-level **Caching** settings screen (`07-adoptable-cache.patch`) to offload HTTP and media cache writes onto adopted SD storage while keeping the `isolatedProcess` sandbox intact on internal `/data`, alongside a custom `--disk-cache-size` slider.
+- **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
+- **Third-Party Autofill Support:** Works cleanly with Android Autofill providers such as Bitwarden and self-hosted Vaultwarden instances.
+- **Adreno Vulkan Stability Fix:** Includes targeted GPU workaround patch for Qualcomm Adreno devices (`01-gpu-rendering.patch`).
+- **Reproducible Containerized Build:** Single-script Ubuntu 24.04 Docker harness with `ccache` integration and shallow tag sync.
+
 ## Installing Extensions
 
 The Chrome Web Store hides install buttons when it detects a mobile user agent. To install add-ons:
@@ -54,6 +43,36 @@ The Chrome Web Store hides install buttons when it detects a mobile user agent. 
 2. Open the 3-dot app menu and temporarily toggle **Desktop site**. The **Add to Chrome** button will appear.
 3. Install the extension and switch **Desktop site** back off.
 4. Open the 3-dot menu again: your installed extension will appear there and work just like it does on desktop Chromium.
+
+## Updates, Releases & Device Compatibility
+
+Prebuilt `arm64-v8.2a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8.2a` Chromium build sits around ~281 MiB—down from ~350 MiB—well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
+
+To keep Gemnium strictly zero-telemetry with zero background network connections on startup, no self-update checker is built into the browser. Instead, track new builds externally using **Obtainium**:
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium) on your Android device.
+2. Tap **Add App** and paste this repository's GitHub URL.
+3. Obtainium will poll GitHub Releases, verify the signing certificate, and notify or install updates cleanly without adding updater bloat to the browser.
+
+[**Add Gemnium to Obtainium (One-Click Import)**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.gemnium.browser%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNicoleXeon%2FGemnium%22%2C%22author%22%3A%22NicoleXeon%22%2C%22name%22%3A%22Gemnium%22%7D)
+
+### Device Compatibility & Legacy Builds
+
+Starting with Chromium M160 (`160.0.8195.35`), upstream's `is_desktop_android` target compiles C++ and Rust code with unconditional ARMv8.2-A instructions (`LSE`, `LRCPC`, `DotProd`, and `FP16`). Official Gemnium binaries follow upstream Chromium's baseline and require a 64-bit SoC from roughly 2018 or newer (Snapdragon 845/710+, Kirin 980+, Exynos 9810+, Tensor, or Dimensity). Older ARMv8.0-A handsets (such as Kirin 970 or Snapdragon 835/660) will crash on launch with `SIGILL`.
+
+Gemnium aims to track upstream Chromium security patches as closely as possible, and as a one-woman army on an aging Xeon workstation (~8 hours per cold compile, plus several hours on every upstream minor update that would be doubled), building and auditing dual `arm64-v8a` and `arm64-v8.2a` release trees is simply not sustainable—so official releases align roughly with the active LineageOS device lifecycle. If you want to run Gemnium on legacy ARMv8.0-A hardware, clone this repository, enable `patches/00-armv8a-compat.patch.disabled`, and compile your own build (see [Building for Legacy ARMv8.0-A Handsets](#building-for-legacy-armv80-a-handsets)).
+
+## Philosophy
+
+Gemnium is built around a simple rule: **a browser should be something you can actually use every day without it getting in your way, while keeping Google telemetry strictly at bay.**
+
+Aggressive privacy forks often pile on hundreds of brittle C++ patches that lag months behind upstream security releases, break desktop add-ons, or cause random crashes on real-world sites. Gemnium takes the opposite approach: stay close to upstream Chromium's current stable milestone, keep the patchset surgical and transparent, let modern Manifest V3 extensions work out of the box, and strip out Google's background services, trackers, and phone-home endpoints so the browser stays fast, reliable, and quiet on the wire.
+
+Because long-term maintainability comes first, **issues and pull requests asking to add new UI elements, built-in adblockers, or bespoke features to the C++ or Java codebase will be closed without merging.** If you want extra functionality, install a Manifest V3 extension or write a lightweight one yourself. Keeping customization in sandboxed JavaScript means a single **Clear storage** tap brings the browser right back to stock without bloating the core engine. If you want a heavily modified Chromium build, you are welcome to clone this repository, apply your own patches, and publish your own fork. Bug reports, upstream rebase fixes, and telemetry regression catches are always welcome.
+
+**Who This Is For (And Who Should Walk Away):** Gemnium is built for _tech-savvy_ people who care about software freedom, network hygiene, and keeping their browsing data off third-party telemetry servers. We stay current with upstream security patches, and we rip out Google/Firebase/AdServices baggage and cloud Safe Browsing lookups so your activity isn't being shipped out to external servers for profiling and data harvesting.
+  
+But the internet is a hostile place, and stripping out cloud reputation checks changes the risk profile. Gemnium isn't designed to hold your hand or act as a safety net for careless browsing. If you don't know your way around the internet, stick to a mainstream browser that provides those guardrails by default. If you do know your way around and want a lean, de-Googled Chromium build under your own control and that doesn't phone home, welcome aboard.
 
 ## Patchset Overview
 
@@ -170,7 +189,7 @@ Rather than relying on build flags alone, every Gemnium release is audited both 
 1. **Isolated Hotspot Capture:** Connects the Android handset to a dedicated Linux Wi-Fi hotspot (`nmcli` / `dnsmasq`) and locks `tcpdump` onto the handset's link-layer MAC address (`ether host <MAC>`).
 2. **75-Second Idle Baseline (`baseline.pcap`):** Automatically force-stops Gemnium via USB ADB (`am force-stop`, with `--manual` fallback) and captures background Android OS and carrier radio traffic to establish a clean control baseline.
 3. **45-Second Cold-Start Capture (`coldstart.pcap`):** Arms `tcpdump` first, then cold-launches Gemnium via ADB (`am start`) onto a blank New Tab Page without user interaction, recording every DNS query, TLS/QUIC SNI handshake, and outbound socket connection from millisecond zero.
-4. **45-Second Live Navigation Capture (`browse.pcap`):** Arms `tcpdump` and navigates Gemnium to a known target URL (`[https://example.com](https://example.com)` by default) via ADB `VIEW` intent to verify live page loads and DNS resolution on the wire.
+4. **45-Second Live Navigation Capture (`browse.pcap`):** Arms `tcpdump` and navigates Gemnium to a known target URL (`https://example.com` by default) via ADB `VIEW` intent to verify live page loads and DNS resolution on the wire.
 5. **Automated `tshark` Diff & Telemetry Check:** Runs an automated check for Google/telemetry domains across both active traces, verifies DNS query/response records for the target host, extracts and deduplicates all DNS query names (`dns.qry.name`) and TLS SNI hostnames (`tls.handshake.extensions_server_name`) across all three `.pcap` traces, diffs them via `comm`, and lists every outbound `IP:port` endpoint.
 
 ### Running the Audit Yourself (And please open an issue if you spot anything that should not be there)
@@ -187,12 +206,12 @@ sudo apt install -y tcpdump tshark network-manager adb
 
 ### Verified `160.0.8195.35` Cold-Start & Live Navigation Result
 
-Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`160.0.8195.35`, 75s idle / 45s cold-start / 45s live navigation to `[https://example.com](https://example.com)`, automated via USB ADB):
+Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`160.0.8195.35`, 75s idle / 45s cold-start / 45s live navigation to `https://example.com`, automated via USB ADB):
 
 ```text
 === GEMNIUM NETWORK AUDIT ===
 Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC]
-Windows: idle=75s, coldstart=45s, browse=45s (https://example.com) | Mode: ADB
+Windows: idle=75s, coldstart=45s, browse=45s ([https://example.com](https://example.com)) | Mode: ADB
 
 --- [0] GOOGLE / TELEMETRY DOMAIN CHECK (COLD START + LIVE NAVIGATION) ---
 PASS: Zero Google domains detected during Gemnium cold start or live navigation.
@@ -225,18 +244,6 @@ mtalk.google.com
 ```
 
 *(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's Azure-hosted static CDN fetching the default search engine favicon on a fresh cold-start profile, and `example.com` at `172.66.147.243:443` is the live navigation target. `mtalk.google.com` is microG's background push connection in the idle baseline, `epdg.epc.mnc020.mcc234.pub.3gppnetwork.org` (`185.153.237.97:500/4500`) is Android's carrier Wi-Fi Calling IPsec tunnel, and `adashx4ae.ut.taobao.com` (`47.89.80.61:443`) / `149.154.167.92:443` are background app sockets on the test handset.)*
-
-## Updates & Releases
-
-Prebuilt `arm64-v8.2a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8.2a` Chromium build sits around ~281 MiB—down from ~350 MiB—well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
-
-To keep Gemnium strictly zero-telemetry with zero background network connections on startup, no self-update checker is built into the browser. Instead, track new builds externally using **Obtainium**:
-
-1. Install [Obtainium](https://github.com/ImranR98/Obtainium) on your Android device.
-2. Tap **Add App** and paste this repository's GitHub URL.
-3. Obtainium will poll GitHub Releases, verify the signing certificate, and notify or install updates cleanly without adding updater bloat to the browser.
-
-[**Add Gemnium to Obtainium (One-Click Import)**](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.gemnium.browser%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNicoleXeon%2FGemnium%22%2C%22author%22%3A%22NicoleXeon%22%2C%22name%22%3A%22Gemnium%22%7D)
 
 ## Roadmap / TODO
 
