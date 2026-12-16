@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index 6b86cc1159..02cc85dcf7 100644
+index d168258658..d0aa30ee7e 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
 @@ -39,7 +39,6 @@ by a child template that "extends" this file.
@@ -47,7 +47,7 @@ index 6b86cc1159..02cc85dcf7 100644
  
          <!-- MlKitInitProvider runs MLKit initialization synchronously on the main
               thread during ContentProvider install, before Application.onCreate(),
-@@ -1495,6 +1493,18 @@ by a child template that "extends" this file.
+@@ -1504,6 +1502,18 @@ by a child template that "extends" this file.
            android:name="com.google.firebase.provider.FirebaseInitProvider"
            tools:node="remove">
        </provider>
@@ -67,7 +67,7 @@ index 6b86cc1159..02cc85dcf7 100644
        <!-- The Play Core library added support for Play Asset Delivery (PAD), which is primarily
             used by game apps to allow dynamic delivery of resource bundles. Since chrome does not
 diff --git a/chrome/android/java/res/xml/main_preferences.xml b/chrome/android/java/res/xml/main_preferences.xml
-index 17f7871f0f..9924702e17 100644
+index ffc642dab2..ddfe5498d0 100644
 --- a/chrome/android/java/res/xml/main_preferences.xml
 +++ b/chrome/android/java/res/xml/main_preferences.xml
 @@ -11,21 +11,6 @@ found in the LICENSE file.
@@ -92,7 +92,7 @@ index 17f7871f0f..9924702e17 100644
      <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
          android:key="basics_section"
          android:order="5"
-@@ -55,11 +40,6 @@ found in the LICENSE file.
+@@ -56,11 +41,6 @@ found in the LICENSE file.
          android:order="10"
          android:title="@string/default_browser_title" />
  
@@ -105,9 +105,10 @@ index 17f7871f0f..9924702e17 100644
      <org.chromium.components.browser_ui.settings.ChromeBasePreferenceCategory
          android:key="advanced_section"
 diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/android/java/res/xml/privacy_preferences.xml
+index 2f0fa574af..a7e46d9e4b 100644
 --- a/chrome/android/java/res/xml/privacy_preferences.xml
 +++ b/chrome/android/java/res/xml/privacy_preferences.xml
-@@ -42,6 +42,11 @@
+@@ -42,6 +42,11 @@ found in the LICENSE file.
          android:title="@string/settings_incognito_tab_lock_title"
          android:summary="@string/settings_incognito_tab_lock_summary_android_setting_off"
          android:persistent="false" />
@@ -119,7 +120,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/androi
      <!-- Shown only when SettingsIaReorganization nests site settings here. -->
      <org.chromium.components.browser_ui.settings.ChromeBasePreference
          android:key="content_settings"
-@@ -59,16 +64,6 @@
+@@ -59,16 +64,6 @@ found in the LICENSE file.
          android:key="safety_hub"
          android:title="@string/prefs_safety_check"
          android:fragment="org.chromium.chrome.browser.safety_hub.SafetyHubFragment" />
@@ -136,7 +137,7 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/androi
      <!-- Old HTTPS-First Mode toggle. Hidden if HttpsFirstBalancedMode flag is enabled.
           TODO(crbug.com/349860796): Remove once new settings are fully rolled out. -->
      <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
-@@ -91,8 +86,4 @@
+@@ -91,8 +86,4 @@ found in the LICENSE file.
          android:key="can_make_payment"
          android:title="@string/can_make_payment_title"
          android:summary="@string/settings_can_make_payment_toggle_label" />
@@ -146,10 +147,10 @@ diff --git a/chrome/android/java/res/xml/privacy_preferences.xml b/chrome/androi
 -        app:allowDividerBelow="false" />
  </PreferenceScreen>
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAiDelegate.java b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAiDelegate.java
-index de856cf83f..cb074e9f2d 100644
+index 3ae1de46ce..533758b6bc 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAiDelegate.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAiDelegate.java
-@@ -414,38 +414,6 @@ public class AutofillAiDelegate {
+@@ -425,38 +425,6 @@ public class AutofillAiDelegate {
              ChromeBaseSettingsFragment fragment,
              PreferenceScreen screen,
              @AutofillOptionsReferrer int referrer) {
@@ -188,7 +189,7 @@ index de856cf83f..cb074e9f2d 100644
      }
  
      private static int getDisabledSettingsSummaryResId() {
-@@ -457,24 +425,7 @@ public class AutofillAiDelegate {
+@@ -468,24 +436,7 @@ public class AutofillAiDelegate {
      /** Adds an information card to the search index if Chrome settings are disabled. */
      static void maybeAddDisabledSettingsInfoCard(
              SettingsIndexData indexData, Profile profile, String prefFragmentName) {
@@ -215,10 +216,10 @@ index de856cf83f..cb074e9f2d 100644
  
      /** Adds an information card to the search index if sharing data from Wallet is disabled. */
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAndPasswordsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAndPasswordsFragment.java
-index 5c68537753..9a5efb9585 100644
+index 48fb45178a..3082037999 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAndPasswordsFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillAndPasswordsFragment.java
-@@ -184,19 +184,21 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
+@@ -186,19 +186,21 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
                  });
  
          PasswordsPreference passwordsPreference = findPreference(PREF_PASSWORDS);
@@ -253,7 +254,7 @@ index 5c68537753..9a5efb9585 100644
  
          findPreference(PREF_AUTOFILL_PAYMENTS)
                  .setOnPreferenceClickListener(
-@@ -239,19 +241,21 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
+@@ -241,19 +243,21 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
                  });
  
          Preference autofillSettingsPref = findPreference(PREF_AUTOFILL_SETTINGS);
@@ -288,7 +289,7 @@ index 5c68537753..9a5efb9585 100644
      }
  
      @Initializer
-@@ -396,23 +400,8 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
+@@ -398,23 +402,8 @@ public class AutofillAndPasswordsFragment extends ChromeBaseSettingsFragment {
                      // Always remove the sign-in promo - the SigninPromoPreference is a placeholder
                      // - we don't want it to be indexed.
                      indexData.removeEntry(getUniqueId(PREF_SIGNIN_PROMO));
@@ -315,9 +316,10 @@ index 5c68537753..9a5efb9585 100644
                      if (!shouldShowAutofillAiSettings()) {
                          indexData.removeEntry(getUniqueId(PREF_AUTOFILL_IDENTITY_DOCS));
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillPaymentMethodsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillPaymentMethodsFragment.java
+index b7ec73cad4..af1e1a5af0 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillPaymentMethodsFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/autofill/settings/AutofillPaymentMethodsFragment.java
-@@ -164,31 +164,6 @@
+@@ -164,31 +164,6 @@ public class AutofillPaymentMethodsFragment extends ChromeBaseSettingsFragment
  
          boolean disabledSettings = isPlatformAutofillEnabledForProfile(getProfile());
  
@@ -349,11 +351,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settin
          PersonalDataManager personalDataManager =
                  PersonalDataManagerFactory.getForProfile(getProfile());
          ChromeSwitchPreference autofillSwitch =
-@@ -433,20 +408,6 @@
-         paymentAppsPref.setKey(PREF_PAYMENT_APPS);
+@@ -434,20 +409,6 @@ public class AutofillPaymentMethodsFragment extends ChromeBaseSettingsFragment
          getPreferenceScreen().addPreference(paymentAppsPref);
          refreshPaymentAppsPrefForAndroidPaymentApps(paymentAppsPref);
--
+ 
 -        // Add the link to manage loyalty cards.
 -        Preference loyaltyCardsPref = new ChromeBasePreference(getStyledContext());
 -        loyaltyCardsPref.setTitle(R.string.payment_methods_settings_loyalty_cards_title);
@@ -367,10 +368,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settin
 -                            getActivity(), getActivity().getPackageManager());
 -                    return true;
 -                });
- 
+-
          if (ChromeFeatureList.isEnabled(ChromeFeatureList.AUTOFILL_ENABLE_WALLET_REMINDER_NOTICE)) {
              createWalletReminderNoticePreference();
-@@ -844,13 +805,6 @@
+         }
+@@ -844,13 +805,6 @@ public class AutofillPaymentMethodsFragment extends ChromeBaseSettingsFragment
                      boolean hasEwallets = hasEwallets(personalDataManager);
                      boolean showA2aToggle =
                              personalDataManager.getFacilitatedPaymentsA2ATriggeredOncePref();
@@ -384,7 +386,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settin
                      indexData.addEntryForKey(
                              frag,
                              PREF_SAVE_AND_FILL_PAYMENT_METHODS,
-@@ -937,11 +891,6 @@
+@@ -937,11 +891,6 @@ public class AutofillPaymentMethodsFragment extends ChromeBaseSettingsFragment
                              R.string.payment_apps_title,
                              0,
                              AndroidPaymentAppsFragment.class.getName());
@@ -396,11 +398,65 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/autofill/settin
                  }
              };
  }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
+index 223a2920c7..841afaeb13 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
+@@ -19,7 +19,6 @@ import android.text.TextUtils;
+ import android.view.LayoutInflater;
+ import android.view.Menu;
+ import android.view.MenuInflater;
+-import android.view.MenuItem;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.widget.Button;
+@@ -47,7 +46,6 @@ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.R;
+ import org.chromium.chrome.browser.browsing_data.BrowsingDataCounterBridge.BrowsingDataCounterCallback;
+ import org.chromium.chrome.browser.browsing_data.TimePeriodUtils.TimePeriodSpinnerOption;
+-import org.chromium.chrome.browser.feedback.HelpAndFeedbackLauncherFactory;
+ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.multiwindow.MultiInstanceManager.PersistedInstanceType;
+ import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
+@@ -74,7 +72,6 @@ import org.chromium.components.browser_ui.settings.SettingsNavigation;
+ import org.chromium.components.browser_ui.settings.SettingsUtils;
+ import org.chromium.components.browser_ui.settings.SpinnerPreference;
+ import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
+-import org.chromium.components.browser_ui.util.TraceEventVectorDrawableCompat;
+ import org.chromium.components.browsing_data.DeleteBrowsingDataAction;
+ import org.chromium.components.embedder_support.util.UrlConstants;
+ import org.chromium.components.search_engines.TemplateUrl;
+@@ -1064,25 +1061,6 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+     @Override
+     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+         menu.clear();
+-        MenuItem help =
+-                menu.add(Menu.NONE, R.id.menu_id_targeted_help, Menu.NONE, getHelpMenuStringRes());
+-        help.setIcon(
+-                TraceEventVectorDrawableCompat.create(
+-                        getResources(), R.drawable.ic_help_24dp, getActivity().getTheme()));
+-        help.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+-    }
+-
+-    @Override
+-    public boolean onOptionsItemSelected(MenuItem item) {
+-        if (item.getItemId() == R.id.menu_id_targeted_help) {
+-            HelpAndFeedbackLauncherFactory.getForProfile(getProfile())
+-                    .show(
+-                            getActivity(),
+-                            getString(R.string.help_context_clear_browsing_data),
+-                            null);
+-            return true;
+-        }
+-        return super.onOptionsItemSelected(item);
+     }
+ 
+     /** Get the last focused activity that has not been destroyed. */
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
-index ab8867784e..3cec568529 100644
+index 5da132aa37..97e4678f64 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/firstrun/FirstRunFlowSequencer.java
-@@ -252,6 +252,7 @@ public abstract class FirstRunFlowSequencer {
+@@ -255,6 +255,7 @@ public abstract class FirstRunFlowSequencer {
       * @return Whether the First Run Experience needs to be launched.
       */
      public static boolean checkIfFirstRunIsNecessary(boolean preferLightweightFre, boolean isCct) {
@@ -409,9 +465,10 @@ index ab8867784e..3cec568529 100644
          // Retail demo mode suppresses the FRE, except on desktop devices where the signed-in
          // experience needs to be showcased. Account visibility controls whether sign-in is
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
+index d3a2a02759..42447f4412 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/privacy/settings/PrivacySettings.java
-@@ -14,7 +14,6 @@
+@@ -14,7 +14,6 @@ import android.graphics.drawable.Drawable;
  import android.os.Bundle;
  import android.text.SpannableString;
  import android.text.SpannableStringBuilder;
@@ -419,7 +476,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
  import android.view.Menu;
  import android.view.MenuInflater;
  import android.view.MenuItem;
-@@ -46,8 +45,6 @@
+@@ -46,8 +45,6 @@ import org.chromium.chrome.browser.privacy_guide.PrivacyGuideFragment;
  import org.chromium.chrome.browser.privacy_guide.PrivacyGuideInteractions;
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.safe_browsing.AdvancedProtectionStatusManagerAndroidBridge;
@@ -428,7 +485,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
  import org.chromium.chrome.browser.safety_hub.SafetyHubExpandablePreference;
  import org.chromium.chrome.browser.safety_hub.SafetyHubMetricUtils;
  import org.chromium.chrome.browser.safety_hub.SafetyHubModuleProperties;
-@@ -58,10 +55,7 @@
+@@ -58,10 +55,7 @@ import org.chromium.chrome.browser.settings.MainSettings;
  import org.chromium.chrome.browser.settings.SettingsIaArmHelper;
  import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
  import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
@@ -439,7 +496,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
  import org.chromium.chrome.browser.usage_stats.UsageStatsConsentDialog;
  import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
  import org.chromium.components.browser_ui.settings.SettingsFragment;
-@@ -96,9 +90,7 @@
+@@ -96,9 +90,7 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
      private static final String PREF_HTTPS_FIRST_MODE_LEGACY = "https_first_mode_legacy";
      private static final String PREF_SECURE_DNS = "secure_dns";
      private static final String PREF_USAGE_STATS = "usage_stats_reporting";
@@ -450,7 +507,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
      private static final String PREF_PRIVACY_GUIDE = "privacy_guide";
      private static final String PREF_INCOGNITO_LOCK = "incognito_lock";
      private static final String PREF_JAVASCRIPT_OPTIMIZER = "javascript_optimizer";
-@@ -182,29 +174,23 @@
+@@ -182,30 +174,24 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
  
          maybeShowAdvancedProtectionSection();
  
@@ -469,15 +526,15 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
 -                });
 -
          setHasOptionsMenu(true);
--
+ 
 -        ChromeSwitchPreference passwordLeakTogglePref =
 -                (ChromeSwitchPreference) findPreference(PREF_PASSWORD_LEAK_DETECTION);
 -        passwordLeakTogglePref.setOnPreferenceChangeListener(this);
- 
+-
          ChromeSwitchPreference canMakePaymentPref =
                  (ChromeSwitchPreference) findPreference(PREF_CAN_MAKE_PAYMENT);
          canMakePaymentPref.setOnPreferenceChangeListener(this);
-+
+ 
 +        ChromeSwitchPreference searchSuggestionsPref =
 +                (ChromeSwitchPreference) findPreference(PREF_SEARCH_SUGGESTIONS);
 +        searchSuggestionsPref.setOnPreferenceChangeListener(this);
@@ -489,10 +546,11 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
 +                                .isManagedPreference(Pref.SEARCH_SUGGEST_ENABLED);
 +                    }
 +                });
- 
++
          // TODO(crbug.com/349860796): Remove old version (PREF_HTTPS_FIRST_MODE_LEGACY)
          // when new settings are fully rolled out.
-@@ -248,9 +234,6 @@
+         Preference httpsFirstModePref = findPreference(PREF_HTTPS_FIRST_MODE);
+@@ -248,9 +234,6 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
              httpsFirstModeLegacySwitchPref.setSummary(getContext().getString(summaryId));
          }
  
@@ -502,7 +560,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
          Preference thirdPartyCookies = findPreference(PREF_THIRD_PARTY_COOKIES);
          if (thirdPartyCookies != null) {
              thirdPartyCookies
-@@ -345,47 +328,6 @@
+@@ -345,47 +328,6 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
          return mPageTitle;
      }
  
@@ -550,7 +608,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
      @Override
      public boolean onPreferenceChange(Preference preference, Object newValue) {
          String key = preference.getKey();
-@@ -396,9 +338,9 @@
+@@ -396,9 +338,9 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
              // TODO(crbug.com/349860796): Remove once new settings are fully rolled out.
              UserPrefs.get(getProfile())
                      .setBoolean(Pref.HTTPS_ONLY_MODE_ENABLED, (boolean) newValue);
@@ -562,7 +620,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
          }
          return true;
      }
-@@ -411,21 +353,18 @@
+@@ -411,16 +353,6 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
  
      /** Updates the preferences. */
      public void updatePreferences() {
@@ -579,33 +637,35 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
          ChromeSwitchPreference canMakePaymentPref =
                  (ChromeSwitchPreference) findPreference(PREF_CAN_MAKE_PAYMENT);
          if (canMakePaymentPref != null) {
-             canMakePaymentPref.setChecked(
+@@ -428,6 +360,13 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
                      UserPrefs.get(getProfile()).getBoolean(Pref.CAN_MAKE_PAYMENT_ENABLED));
-+        }
-+
+         }
+ 
 +        ChromeSwitchPreference searchSuggestionsPref =
 +                (ChromeSwitchPreference) findPreference(PREF_SEARCH_SUGGESTIONS);
 +        if (searchSuggestionsPref != null) {
 +            searchSuggestionsPref.setChecked(
 +                    UserPrefs.get(getProfile()).getBoolean(Pref.SEARCH_SUGGEST_ENABLED));
++        }
++
+         Preference doNotTrackPref = findPreference(PREF_DO_NOT_TRACK);
+         if (doNotTrackPref != null) {
+             doNotTrackPref.setSummary(
+@@ -456,13 +395,6 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
+             secureDnsPref.setSummary(SecureDnsSettings.getSummary(getContext()));
          }
  
-         Preference doNotTrackPref = findPreference(PREF_DO_NOT_TRACK);
-@@ -454,13 +393,6 @@
-         Preference secureDnsPref = findPreference(PREF_SECURE_DNS);
-         if (secureDnsPref != null && secureDnsPref.isVisible()) {
-             secureDnsPref.setSummary(SecureDnsSettings.getSummary(getContext()));
--        }
--
 -        Preference safeBrowsingPreference = findPreference(PREF_SAFE_BROWSING);
 -        if (safeBrowsingPreference != null && safeBrowsingPreference.isVisible()) {
 -            safeBrowsingPreference.setSummary(
 -                    SafeBrowsingSettingsFragment.getSafeBrowsingSummaryString(
 -                            getContext(), getProfile()));
-         }
- 
+-        }
+-
          Preference httpsFirstModePreference = findPreference(PREF_HTTPS_FIRST_MODE);
-@@ -688,9 +620,6 @@
+         if (httpsFirstModePreference != null && httpsFirstModePreference.isVisible()) {
+             httpsFirstModePreference.setSummary(
+@@ -688,9 +620,6 @@ public class PrivacySettings extends ChromeBaseSettingsFragment
                          indexData.removeEntry(getUniqueId(MainSettings.PREF_SAFETY_HUB));
                      }
  
@@ -616,9 +676,10 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/privacy/setting
              };
  }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
+index 7249d028fa..3c9b474bbc 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
-@@ -453,44 +453,51 @@
+@@ -453,44 +453,51 @@ public class MainSettings extends ChromeBaseSettingsFragment
                  findPreference(PREF_SETTINGS_PROMO_CARD);
          settingsPromoCardPreference.initialize(TrackerFactory.getTrackerForProfile(getProfile()));
  
@@ -655,9 +716,6 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSe
 -                                signinCoordinatorSupplier.set(mSigninCoordinator);
 -                            }),
 -                    mWindowAndroidSupplier);
--        }
--        signInPreference.initialize(
--                getProfile(), profileDataCache, accountManagerFacade, signinCoordinatorSupplier);
 +        if (signInPreference != null) {
 +            OneshotSupplierImpl<BottomSheetSigninAndHistorySyncCoordinator>
 +                    signinCoordinatorSupplier = new OneshotSupplierImpl<>();
@@ -697,7 +755,9 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSe
 +                    profileDataCache,
 +                    accountManagerFacade,
 +                    signinCoordinatorSupplier);
-+        }
+         }
+-        signInPreference.initialize(
+-                getProfile(), profileDataCache, accountManagerFacade, signinCoordinatorSupplier);
          ChromeBasePreference googleServicePreference = findPreference(PREF_GOOGLE_SERVICES);
 -        googleServicePreference.setViewId(R.id.account_management_google_services_row);
 +        if (googleServicePreference != null) {
@@ -706,7 +766,7 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSe
  
          cachePreferences();
          updateAutofillPreferences();
-@@ -885,14 +892,7 @@
+@@ -885,14 +892,7 @@ public class MainSettings extends ChromeBaseSettingsFragment
      }
  
      private void updateAutofillPreferences() {
@@ -723,10 +783,36 @@ diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSe
  
      private void maybeStartPasswordsExportFlow() {
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java
-index 1a08bb9d97..c7fb9f42af 100644
+index 1a08bb9d97..20c61faf1c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/GoogleServicesSettings.java
-@@ -297,7 +297,7 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
+@@ -139,8 +139,8 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
+ 
+         mUrlKeyedAnonymizedData =
+                 (ChromeSwitchPreference) findPreference(PREF_URL_KEYED_ANONYMIZED_DATA);
+-        mUrlKeyedAnonymizedData.setOnPreferenceChangeListener(this);
+-        mUrlKeyedAnonymizedData.setManagedPreferenceDelegate(mManagedPreferenceDelegate);
++        removePreference(getPreferenceScreen(), mUrlKeyedAnonymizedData);
++        mUrlKeyedAnonymizedData = null;
+ 
+         mContextualSearch = findPreference(PREF_CONTEXTUAL_SEARCH);
+         if (!shouldShowContextualSearch()) {
+@@ -259,9 +259,11 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
+         mAllowSignin.setChecked(mPrefService.getBoolean(Pref.SIGNIN_ALLOWED));
+         mSearchSuggestions.setChecked(mPrefService.getBoolean(Pref.SEARCH_SUGGEST_ENABLED));
+         mUsageAndCrashReporting.setChecked(mPrivacyPrefManager.isUsageAndCrashReportingPermitted());
+-        mUrlKeyedAnonymizedData.setChecked(
+-                UnifiedConsentServiceBridge.isUrlKeyedAnonymizedDataCollectionEnabled(
+-                        getProfile()));
++        if (mUrlKeyedAnonymizedData != null) {
++            mUrlKeyedAnonymizedData.setChecked(
++                    UnifiedConsentServiceBridge.isUrlKeyedAnonymizedDataCollectionEnabled(
++                            getProfile()));
++        }
+ 
+         if (mContextualSearch != null) {
+             boolean isContextualSearchEnabled =
+@@ -297,7 +299,7 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
      }
  
      private static boolean shouldShowAllowSignIn(Profile profile) {
@@ -735,7 +821,7 @@ index 1a08bb9d97..c7fb9f42af 100644
      }
  
      private static boolean shouldShowContextualSearch() {
-@@ -357,24 +357,14 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
+@@ -357,24 +359,14 @@ public class GoogleServicesSettings extends ChromeBaseSettingsFragment
                  @Override
                  public void updateDynamicPreferences(
                          Context context, SettingsIndexData indexData, Profile profile) {
@@ -767,6 +853,22 @@ index 1a08bb9d97..c7fb9f42af 100644
 +                    indexData.removeEntry(getUniqueId(PREF_USAGE_STATS_REPORTING));
                  }
              };
+ }
+diff --git a/chrome/android/modules/chrome_feature_modules.gni b/chrome/android/modules/chrome_feature_modules.gni
+index a34a5fe875..af18d2b14e 100644
+--- a/chrome/android/modules/chrome_feature_modules.gni
++++ b/chrome/android/modules/chrome_feature_modules.gni
+@@ -30,8 +30,10 @@ import("//device/vr/buildflags/buildflags.gni")
+ chrome_module_descs = [
+   on_demand_module_desc,
+   stack_unwinder_module_desc,
+-  xr_module_desc,
+ ]
++if (enable_openxr) {
++  chrome_module_descs += [ xr_module_desc ]
++}
+ if (dfmify_dev_ui) {
+   chrome_module_descs += [ dev_ui_module_desc ]
  }
 diff --git a/chrome/browser/autofill/android/java/res/xml/autofill_and_passwords_preferences.xml b/chrome/browser/autofill/android/java/res/xml/autofill_and_passwords_preferences.xml
 index a028f16879..390f0d611f 100644
@@ -824,8 +926,48 @@ index d8480028aa..51f8b0f74b 100644
          // LINT.ThenChange(AutofillEnabledCheckFragment)
      }
  
+diff --git a/chrome/browser/devtools/gca_service_handler.cc b/chrome/browser/devtools/gca_service_handler.cc
+index 1615db8cfe..cd6a39a28a 100644
+--- a/chrome/browser/devtools/gca_service_handler.cc
++++ b/chrome/browser/devtools/gca_service_handler.cc
+@@ -112,9 +112,9 @@ void GcaServiceHandler::CanMakeRequest(
+ GURL GcaServiceHandler::BaseURL() const {
+   if (IsStagingAllowedChannel(channel_) &&
+       features::kDevToolsUseGcaApiStaging.Get()) {
+-    return GURL("https://staging-aicode.sandbox.googleapis.com/");
++    return GURL();
+   }
+-  return GURL("https://aicode.googleapis.com/");
++  return GURL();
+ }
+ 
+ signin::OAuthConsumerId GcaServiceHandler::OAuthConsumerId() const {
+diff --git a/chrome/browser/glic/host/glic_cic_proxy_loader.cc b/chrome/browser/glic/host/glic_cic_proxy_loader.cc
+index aab078b1de..3a8a01d477 100644
+--- a/chrome/browser/glic/host/glic_cic_proxy_loader.cc
++++ b/chrome/browser/glic/host/glic_cic_proxy_loader.cc
+@@ -70,7 +70,7 @@ namespace glic {
+ 
+ namespace {
+ 
+-constexpr char kProdCicBaseUrl[] = "https://glic-cic.apps.corp.google.com/";
++constexpr char kProdCicBaseUrl[] = "";
+ constexpr char kCicPathSegment[] = "/cic/";
+ constexpr char kGlicPassthroughQueryParam[] = "glic_passthrough";
+ constexpr int kMaxRedirects = 10;
+diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
+index 211f7a5151..90f556f8f3 100644
+--- a/chrome/browser/glic/public/features.cc
++++ b/chrome/browser/glic/public/features.cc
+@@ -480,5 +480,5 @@ BASE_FEATURE(kGlicApiBundleResource, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kGlicCic, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string> kGlicCicUrl{
+-    &kGlicCic, "url", "https://glic-cic.apps.corp.google.com/"};
++    &kGlicCic, "url", ""};
+ }  // namespace features
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
-index 2207422db7..dc98d5ff68 100644
+index 6eb369ff76..079feb9480 100644
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/OmahaBase.java
 @@ -167,6 +167,7 @@ public class OmahaBase {
@@ -988,6 +1130,31 @@ index e798a3b3e5..c7c9cb9eb2 100644
        break;
      case PreloadPagesState::kStandardPreloading:
        value = NetworkPredictionOptions::kStandard;
+diff --git a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/NavbarVisibilityDelegate.java b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/NavbarVisibilityDelegate.java
+index 0256858e0d..d022fbb24b 100644
+--- a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/NavbarVisibilityDelegate.java
++++ b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/NavbarVisibilityDelegate.java
+@@ -17,7 +17,7 @@ class NavbarVisibilityDelegate {
+     private final int mTotalSteps;
+ 
+     NavbarVisibilityDelegate(int totalSteps) {
+-        assert totalSteps >= 3 : "At least the Welcome, MSBB and Done cards are displayed";
++        assert totalSteps >= 2 : "At least the Welcome and Done cards are displayed";
+         mTotalSteps = totalSteps;
+     }
+ 
+diff --git a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/PrivacyGuidePagerAdapter.java b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/PrivacyGuidePagerAdapter.java
+index 422c88bd32..b94e043b5e 100644
+--- a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/PrivacyGuidePagerAdapter.java
++++ b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/PrivacyGuidePagerAdapter.java
+@@ -53,7 +53,6 @@ public class PrivacyGuidePagerAdapter extends FragmentStateAdapter {
+         fragmentTypesToDisplay.addAll(
+                 Arrays.asList(
+                         PrivacyGuideFragment.FragmentType.WELCOME,
+-                        PrivacyGuideFragment.FragmentType.MSBB,
+                         PrivacyGuideFragment.FragmentType.DONE));
+ 
+         if (displayHandler.shouldDisplayHistorySync()) {
 diff --git a/chrome/browser/safety_hub/android/java/res/xml/safety_hub_preferences.xml b/chrome/browser/safety_hub/android/java/res/xml/safety_hub_preferences.xml
 index 0f5b7384bf..fafbf4ff83 100644
 --- a/chrome/browser/safety_hub/android/java/res/xml/safety_hub_preferences.xml
@@ -1015,7 +1182,7 @@ index 0f5b7384bf..fafbf4ff83 100644
      <org.chromium.chrome.browser.safety_hub.SafetyHubExpandablePreference
          android:key="permissions"
 diff --git a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
-index 480934e93d..0240e8ee0a 100644
+index 7a58710a51..a298f57066 100644
 --- a/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
 +++ b/chrome/browser/safety_hub/android/java/src/org/chromium/chrome/browser/safety_hub/SafetyHubFragment.java
 @@ -51,7 +51,6 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
@@ -1026,7 +1193,7 @@ index 480934e93d..0240e8ee0a 100644
      private static final String PREF_BROWSER_STATE_INDICATOR = "browser_state_indicator";
      private static final String PREF_SAFETY_TIPS_SAFETY_TOOLS = "safety_tips_safety_tools";
      private static final String PREF_SAFETY_TIPS_INCOGNITO = "safety_tips_incognito";
-@@ -99,24 +98,13 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
+@@ -96,24 +95,13 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
          SafetyHubFetchService safetyHubFetchService =
                  SafetyHubFetchServiceFactory.getForProfile(getProfile());
          assert mDelegate != null;
@@ -1052,7 +1219,7 @@ index 480934e93d..0240e8ee0a 100644
  
          SafetyHubAccountPasswordsDataSource accountPasswordsDataSource =
                  new SafetyHubAccountPasswordsDataSource(
-@@ -142,13 +130,6 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
+@@ -139,13 +127,6 @@ public class SafetyHubFragment extends SafetyHubBaseFragment
                              mDelegate);
              mModuleMediators.add(passwordsModuleMediator);
          } else {
@@ -1067,10 +1234,10 @@ index 480934e93d..0240e8ee0a 100644
                  SafetyHubLocalPasswordsModuleMediator localPasswordsModuleMediator =
                          new SafetyHubLocalPasswordsModuleMediator(
 diff --git a/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java b/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java
-index 452f0286b8..27326b4aeb 100644
+index 03fe4024d0..b4c4e52ac6 100644
 --- a/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java
 +++ b/chrome/browser/signin/services/android/java/src/org/chromium/chrome/browser/signin/services/SigninManagerImpl.java
-@@ -246,11 +246,7 @@ class SigninManagerImpl implements SigninManager, AccountsChangeObserver {
+@@ -248,11 +248,7 @@ class SigninManagerImpl implements SigninManager, AccountsChangeObserver {
  
      @Override
      public boolean isSigninSupported(boolean requireUpdatedPlayServices) {
@@ -1084,10 +1251,10 @@ index 452f0286b8..27326b4aeb 100644
  
      @Override
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-index 40d007983e..c178f816dc 100644
+index 81a957f93d..c416f8bd28 100644
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-@@ -402,7 +402,7 @@ CHAR_LIMIT guidelines:
+@@ -429,7 +429,7 @@ CHAR_LIMIT guidelines:
          Standard preloading:
        </message>
        <message name="IDS_PRELOAD_PAGES_STANDARD_PRELOADING_SUMMARY" desc="Short explanation of what the standard preloading mode does in the Preload Pages setting.">
@@ -1097,10 +1264,10 @@ index 40d007983e..c178f816dc 100644
        <message name="IDS_PRELOAD_PAGES_STANDARD_PRELOADING_BULLET_ONE" desc="First bullet point under the Preload Pages standard preloading mode. Informs the user about what the standard preloading setting does.">
          Preloads pages that Chrome thinks you are likely to visit.
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
-index 5303b823f9..3b81aff877 100644
+index 10002a81ce..825657cf09 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
-@@ -1075,6 +1075,6 @@
+@@ -1075,7 +1075,7 @@ Your Google Account may have other forms of browsing history such as searches an
  <translation id="5126335625961252141">your tablet</translation>
  <translation id="5130015735779747822">Scroll to bottom of page</translation>
  <translation id="5142281402488957685">For new stories, pull down to refresh</translation>
@@ -1108,11 +1275,12 @@ index 5303b823f9..3b81aff877 100644
 +<translation id="5144385790872094440">Some of the pages that you visit are preloaded locally by Gemnium to speed up browsing.</translation>
  <translation id="5152843274749979095">No supported apps installed</translation>
  <translation id="5153907427821264830"><ph name="STATUS" /> • <ph name="MESSAGE" /></translation>
+ <translation id="5161254044473106830">Title required</translation>
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
-index 29466eb14c..6706a04e21 100644
+index 41b5137fff..44c35da3a7 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/signin_button/SigninButtonMediator.java
-@@ -253,13 +253,13 @@ final class SigninButtonMediator
+@@ -247,13 +247,13 @@ final class SigninButtonMediator
      }
  
      void updateButtonVisibility(boolean shouldShowOnPage) {
@@ -1145,10 +1313,10 @@ index 0822b5fbfd..9af0e64655 100644
  
  void SafetyHubService::UpdateAsync() {
 diff --git a/components/activity_reporter/constants.h b/components/activity_reporter/constants.h
-index dce2c61b66..06bb9cf2ff 100644
+index 19db17e9b0..035f16f819 100644
 --- a/components/activity_reporter/constants.h
 +++ b/components/activity_reporter/constants.h
-@@ -31,8 +31,7 @@ inline constexpr std::string_view kChromeActivityId =
+@@ -32,8 +32,7 @@ inline constexpr std::string_view kBrowserActivityId =
      "{495846a7-4e04-48d7-8d10-804961db3e79}";
  
  // Refer to ./buildflags.gni to enable/disable reporting.
@@ -1159,7 +1327,7 @@ index dce2c61b66..06bb9cf2ff 100644
  }  // namespace activity_reporter
  
 diff --git a/components/autofill/core/common/autofill_prefs.cc b/components/autofill/core/common/autofill_prefs.cc
-index 7220f12bf6..72eea79e92 100644
+index 24289eab4c..5550b0caaf 100644
 --- a/components/autofill/core/common/autofill_prefs.cc
 +++ b/components/autofill/core/common/autofill_prefs.cc
 @@ -135,7 +135,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
@@ -1180,8 +1348,21 @@ index 7220f12bf6..72eea79e92 100644
    registry->RegisterBooleanPref(kAutofillThirdPartyPasswordManagersAllowed,
                                  true);
    registry->RegisterStringPref(
+diff --git a/components/browsing_data/core/features.cc b/components/browsing_data/core/features.cc
+index a225b7b72f..ff0266ea52 100644
+--- a/components/browsing_data/core/features.cc
++++ b/components/browsing_data/core/features.cc
+@@ -10,7 +10,7 @@
+ namespace browsing_data::features {
+ #if BUILDFLAG(IS_ANDROID)
+ BASE_FEATURE(kBrowsingDataModel, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+ #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
 diff --git a/components/component_updater/component_updater_service.cc b/components/component_updater/component_updater_service.cc
-index cfc5df6faf..aaaefcaeb3 100644
+index 22662f538f..02d776afd7 100644
 --- a/components/component_updater/component_updater_service.cc
 +++ b/components/component_updater/component_updater_service.cc
 @@ -146,19 +146,6 @@ base::Version CrxUpdateService::GetMaxPreviousProductVersion(
@@ -1205,10 +1386,10 @@ index cfc5df6faf..aaaefcaeb3 100644
  
  // Stops the update loop. In flight operations will be completed.
 diff --git a/components/network_time/network_time_tracker.cc b/components/network_time/network_time_tracker.cc
-index f3db3a0334..aa8cbd514e 100644
+index 845c3dbadd..0a695be417 100644
 --- a/components/network_time/network_time_tracker.cc
 +++ b/components/network_time/network_time_tracker.cc
-@@ -312,7 +312,7 @@
+@@ -312,7 +312,7 @@ NetworkTimeTracker::NetworkTimeObserver::~NetworkTimeObserver() {
  // static
  void NetworkTimeTracker::RegisterPrefs(PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref(prefs::kNetworkTimeMapping);
@@ -1218,10 +1399,10 @@ index f3db3a0334..aa8cbd514e 100644
  
  // static
 diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
-index 30290f0ade..b3f60fbffb 100644
+index cd18475d84..3083e45fa7 100644
 --- a/components/password_manager/core/browser/password_manager.cc
 +++ b/components/password_manager/core/browser/password_manager.cc
-@@ -583,7 +583,7 @@ void PasswordManager::RegisterProfilePrefs(
+@@ -585,7 +585,7 @@ void PasswordManager::RegisterProfilePrefs(
    registry->RegisterListPref(prefs::kPasswordHashDataList,
                               PrefRegistry::NO_REGISTRATION_FLAGS);
    registry->RegisterBooleanPref(
@@ -1364,10 +1545,10 @@ index 1eac39b178..f81b0d6412 100644
  
    if (use_signing_) {
 diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
-index b65a0d3553..1c3f29f3e6 100644
+index 3e2f8e877a..ac338b6807 100644
 --- a/components/variations/service/variations_service.cc
 +++ b/components/variations/service/variations_service.cc
-@@ -537,17 +537,6 @@ void VariationsService::RemoveObserver(Observer* observer) {
+@@ -559,17 +559,6 @@ void VariationsService::RemoveObserver(Observer* observer) {
  
  void VariationsService::OnAppEnterForeground() {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -1385,126 +1566,3 @@ index b65a0d3553..1c3f29f3e6 100644
  }
  
  void VariationsService::SetRestrictMode(const std::string& restrict_mode) {
-diff --git a/chrome/browser/devtools/gca_service_handler.cc b/chrome/browser/devtools/gca_service_handler.cc
-index 1615db8cfe..cd6a39a28a 100644
---- a/chrome/browser/devtools/gca_service_handler.cc
-+++ b/chrome/browser/devtools/gca_service_handler.cc
-@@ -112,9 +112,9 @@ void GcaServiceHandler::CanMakeRequest(
- GURL GcaServiceHandler::BaseURL() const {
-   if (IsStagingAllowedChannel(channel_) &&
-       features::kDevToolsUseGcaApiStaging.Get()) {
--    return GURL("https://staging-aicode.sandbox.googleapis.com/");
-+    return GURL();
-   }
--  return GURL("https://aicode.googleapis.com/");
-+  return GURL();
- }
- 
- signin::OAuthConsumerId GcaServiceHandler::OAuthConsumerId() const {
-diff --git a/chrome/browser/glic/host/glic_cic_proxy_loader.cc b/chrome/browser/glic/host/glic_cic_proxy_loader.cc
-index aab078b1de..3a8a01d477 100644
---- a/chrome/browser/glic/host/glic_cic_proxy_loader.cc
-+++ b/chrome/browser/glic/host/glic_cic_proxy_loader.cc
-@@ -70,7 +70,7 @@ namespace glic {
- 
- namespace {
- 
--constexpr char kProdCicBaseUrl[] = "https://glic-cic.apps.corp.google.com/";
-+constexpr char kProdCicBaseUrl[] = "";
- constexpr char kCicPathSegment[] = "/cic/";
- constexpr char kGlicPassthroughQueryParam[] = "glic_passthrough";
- constexpr int kMaxRedirects = 10;
-diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index 211f7a5151..90f556f8f3 100644
---- a/chrome/browser/glic/public/features.cc
-+++ b/chrome/browser/glic/public/features.cc
-@@ -480,5 +480,5 @@ BASE_FEATURE(kGlicApiBundleResource, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kGlicCic, base::FEATURE_DISABLED_BY_DEFAULT);
- const base::FeatureParam<std::string> kGlicCicUrl{
--    &kGlicCic, "url", "https://glic-cic.apps.corp.google.com/"};
-+    &kGlicCic, "url", ""};
- }  // namespace features
-diff --git a/chrome/android/modules/chrome_feature_modules.gni b/chrome/android/modules/chrome_feature_modules.gni
-index a34a5fe875..af18d2b14e 100644
---- a/chrome/android/modules/chrome_feature_modules.gni
-+++ b/chrome/android/modules/chrome_feature_modules.gni
-@@ -30,8 +30,10 @@ import("//device/vr/buildflags/buildflags.gni")
- chrome_module_descs = [
-   on_demand_module_desc,
-   stack_unwinder_module_desc,
--  xr_module_desc,
- ]
-+if (enable_openxr) {
-+  chrome_module_descs += [ xr_module_desc ]
-+}
- if (dfmify_dev_ui) {
-   chrome_module_descs += [ dev_ui_module_desc ]
- }
-diff --git a/components/browsing_data/core/features.cc b/components/browsing_data/core/features.cc
-index a225b7b72f..ff0266ea52 100644
---- a/components/browsing_data/core/features.cc
-+++ b/components/browsing_data/core/features.cc
-@@ -10,7 +10,7 @@
- namespace browsing_data::features {
- #if BUILDFLAG(IS_ANDROID)
- BASE_FEATURE(kBrowsingDataModel, base::FEATURE_DISABLED_BY_DEFAULT);
--BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
- #endif  // BUILDFLAG(IS_ANDROID)
- 
- #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
-diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-index 223a2920c7..841afaeb13 100644
---- a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-+++ b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
-@@ -19,7 +19,6 @@ import android.text.TextUtils;
- import android.view.LayoutInflater;
- import android.view.Menu;
- import android.view.MenuInflater;
--import android.view.MenuItem;
- import android.view.View;
- import android.view.ViewGroup;
- import android.widget.Button;
-@@ -47,7 +46,6 @@ import org.chromium.build.annotations.Nullable;
- import org.chromium.chrome.R;
- import org.chromium.chrome.browser.browsing_data.BrowsingDataCounterBridge.BrowsingDataCounterCallback;
- import org.chromium.chrome.browser.browsing_data.TimePeriodUtils.TimePeriodSpinnerOption;
--import org.chromium.chrome.browser.feedback.HelpAndFeedbackLauncherFactory;
- import org.chromium.chrome.browser.flags.ChromeFeatureList;
- import org.chromium.chrome.browser.multiwindow.MultiInstanceManager.PersistedInstanceType;
- import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
-@@ -74,7 +72,6 @@ import org.chromium.components.browser_ui.settings.SettingsNavigation;
- import org.chromium.components.browser_ui.settings.SettingsUtils;
- import org.chromium.components.browser_ui.settings.SpinnerPreference;
- import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
--import org.chromium.components.browser_ui.util.TraceEventVectorDrawableCompat;
- import org.chromium.components.browsing_data.DeleteBrowsingDataAction;
- import org.chromium.components.embedder_support.util.UrlConstants;
- import org.chromium.components.search_engines.TemplateUrl;
-@@ -1064,25 +1061,6 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
-     @Override
-     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-         menu.clear();
--        MenuItem help =
--                menu.add(Menu.NONE, R.id.menu_id_targeted_help, Menu.NONE, getHelpMenuStringRes());
--        help.setIcon(
--                TraceEventVectorDrawableCompat.create(
--                        getResources(), R.drawable.ic_help_24dp, getActivity().getTheme()));
--        help.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
--    }
--
--    @Override
--    public boolean onOptionsItemSelected(MenuItem item) {
--        if (item.getItemId() == R.id.menu_id_targeted_help) {
--            HelpAndFeedbackLauncherFactory.getForProfile(getProfile())
--                    .show(
--                            getActivity(),
--                            getString(R.string.help_context_clear_browsing_data),
--                            null);
--            return true;
--        }
--        return super.onOptionsItemSelected(item);
-     }
- 
-     /** Get the last focused activity that has not been destroyed. */
