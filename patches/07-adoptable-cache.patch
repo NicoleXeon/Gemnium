@@ -719,7 +719,7 @@ index 97661ecf33..53babf4727 100644
                  SETTINGS_DEVELOPER_TRACING_CATEGORIES,
                  SETTINGS_DEVELOPER_TRACING_MODE,
 diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
-index cbdc5e1302..15444bf2a6 100644
+index cbdc5e1302..db8c555b24 100644
 --- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
 +++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
 @@ -2247,6 +2247,33 @@ Your Google account may have other forms of browsing history like searches and a
@@ -733,13 +733,13 @@ index cbdc5e1302..15444bf2a6 100644
 +        Use SD card for caching
 +      </message>
 +      <message name="IDS_USE_ADOPTABLE_CACHE_ENABLED_SUMMARY" desc="Summary when browser cache is stored on adopted external storage.">
-+        Storing HTTP and media cache on adopted SD card (copies cache and restarts the browser on change)
++        Storing HTTP and media cache on adopted SD card (copying takes a while; Gemnium will restart automatically on change)
 +      </message>
 +      <message name="IDS_USE_ADOPTABLE_CACHE_DISABLED_SUMMARY" desc="Summary when browser cache is stored on internal storage while adopted storage is available.">
-+        Storing HTTP and media cache on internal storage (copies cache and restarts the browser on change)
++        Storing HTTP and media cache on internal storage (copying takes a while; Gemnium will restart automatically on change)
 +      </message>
 +      <message name="IDS_USE_ADOPTABLE_CACHE_MIGRATING_SUMMARY" desc="Summary shown while copying browser cache to the selected storage volume prior to restart.">
-+        Copying cache to selected storage; the browser will restart…
++        Copying cache to selected storage (this takes a while; Gemnium will restart automatically)…
 +      </message>
 +      <message name="IDS_USE_ADOPTABLE_CACHE_UNAVAILABLE_SUMMARY" desc="Summary when no adopted external storage volume is detected.">
 +        Unavailable (no adopted SD card detected; using internal storage)
@@ -757,7 +757,7 @@ index cbdc5e1302..15444bf2a6 100644
          Downloaded PDFs automatically open with <ph name="APP_NAME">%1$s<ex>Drive PDF Viewer</ex></ph>
        </message>
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
-index fb40dea710..a8e9231715 100644
+index fb40dea710..98973923d1 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_de.xtb
 @@ -2219,4 +2219,13 @@ Wenn du diese Einstellung ändern möchtest, <ph name="BEGIN_LINK" />lösche die
@@ -766,9 +766,9 @@ index fb40dea710..a8e9231715 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, Inkognitotab</translation>
 +<translation id="204189168195920237">Zwischenspeicher</translation>
 +<translation id="8395079798731074378">SD-Karte für Cache verwenden</translation>
-+<translation id="6064606152459716713">HTTP- und Mediencache wird auf der eingebundenen SD-Karte gespeichert (kopiert Cache und startet den Browser bei Änderung neu)</translation>
-+<translation id="6888448661330960411">HTTP- und Mediencache wird im internen Speicher abgelegt (kopiert Cache und startet den Browser bei Änderung neu)</translation>
-+<translation id="5269013776332980665">Cache wird in den ausgewählten Speicher kopiert; der Browser wird neu gestartet…</translation>
++<translation id="4598897700954720556">HTTP- und Mediencache wird auf der eingebundenen SD-Karte gespeichert (das Kopieren dauert eine Weile; Gemnium startet bei Änderung automatisch neu)</translation>
++<translation id="2612478486578234007">HTTP- und Mediencache wird im internen Speicher abgelegt (das Kopieren dauert eine Weile; Gemnium startet bei Änderung automatisch neu)</translation>
++<translation id="9184853544706992535">Cache wird in den ausgewählten Speicher kopiert (dies dauert eine Weile; Gemnium startet automatisch neu)…</translation>
 +<translation id="5710859472645287511">Nicht verfügbar (keine eingebundene SD-Karte erkannt; interner Speicher wird verwendet)</translation>
 +<translation id="9183043509202447661">Festplattencache-Limit</translation>
 +<translation id="5929144266076601293">Standard (automatisch)</translation>
@@ -776,7 +776,7 @@ index fb40dea710..a8e9231715 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
-index 8b67a37c7d..06dda126c1 100644
+index 8b67a37c7d..ed7914bec0 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_en-GB.xtb
 @@ -2219,4 +2219,13 @@ To change this setting, <ph name="BEGIN_LINK" />delete the Gemnium data in your
@@ -785,9 +785,9 @@ index 8b67a37c7d..06dda126c1 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, Incognito tab</translation>
 +<translation id="204189168195920237">Caching</translation>
 +<translation id="8395079798731074378">Use SD card for caching</translation>
-+<translation id="6064606152459716713">Storing HTTP and media cache on adopted SD card (copies cache and restarts the browser on change)</translation>
-+<translation id="6888448661330960411">Storing HTTP and media cache on internal storage (copies cache and restarts the browser on change)</translation>
-+<translation id="5269013776332980665">Copying cache to selected storage; the browser will restart…</translation>
++<translation id="4598897700954720556">Storing HTTP and media cache on adopted SD card (copying takes a while; Gemnium will restart automatically on change)</translation>
++<translation id="2612478486578234007">Storing HTTP and media cache on internal storage (copying takes a while; Gemnium will restart automatically on change)</translation>
++<translation id="9184853544706992535">Copying cache to selected storage (this takes a while; Gemnium will restart automatically)…</translation>
 +<translation id="5710859472645287511">Unavailable (no adopted SD card detected; using internal storage)</translation>
 +<translation id="9183043509202447661">Disk cache limit</translation>
 +<translation id="5929144266076601293">Default (automatic)</translation>
@@ -795,7 +795,7 @@ index 8b67a37c7d..06dda126c1 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
-index 09430a23db..13e8281570 100644
+index 09430a23db..e9777c93d8 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es-419.xtb
 @@ -2219,4 +2219,13 @@ Para cambiar este parámetro de configuración, <ph name="BEGIN_LINK" />borra lo
@@ -804,9 +804,9 @@ index 09430a23db..13e8281570 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, pestaña de incógnito</translation>
 +<translation id="204189168195920237">Almacenamiento en caché</translation>
 +<translation id="8395079798731074378">Usar tarjeta SD para la caché</translation>
-+<translation id="6064606152459716713">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (copia la caché y reinicia el navegador al cambiar)</translation>
-+<translation id="6888448661330960411">Guardando la caché HTTP y multimedia en el almacenamiento interno (copia la caché y reinicia el navegador al cambiar)</translation>
-+<translation id="5269013776332980665">Copiando la caché al almacenamiento seleccionado; el navegador se reiniciará…</translation>
++<translation id="4598897700954720556">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (la copia tarda un rato; Gemnium se reiniciará automáticamente al cambiar)</translation>
++<translation id="2612478486578234007">Guardando la caché HTTP y multimedia en el almacenamiento interno (la copia tarda un rato; Gemnium se reiniciará automáticamente al cambiar)</translation>
++<translation id="9184853544706992535">Copiando la caché al almacenamiento seleccionado (esto tarda un rato; Gemnium se reiniciará automáticamente)…</translation>
 +<translation id="5710859472645287511">No disponible (no se detectó una tarjeta SD adoptada; se usa el almacenamiento interno)</translation>
 +<translation id="9183043509202447661">Límite de caché en disco</translation>
 +<translation id="5929144266076601293">Predeterminado (automático)</translation>
@@ -814,7 +814,7 @@ index 09430a23db..13e8281570 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
-index 5cbe4d81e1..9b23e57c1a 100644
+index 5cbe4d81e1..eb8686cdb6 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_es.xtb
 @@ -2219,4 +2219,13 @@ Para cambiar este ajuste, <ph name="BEGIN_LINK" />elimina los datos de Gemnium d
@@ -823,9 +823,9 @@ index 5cbe4d81e1..9b23e57c1a 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, pestaña de Incógnito</translation>
 +<translation id="204189168195920237">Almacenamiento en caché</translation>
 +<translation id="8395079798731074378">Usar tarjeta SD para la caché</translation>
-+<translation id="6064606152459716713">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (copia la caché y reinicia el navegador al cambiar)</translation>
-+<translation id="6888448661330960411">Guardando la caché HTTP y multimedia en el almacenamiento interno (copia la caché y reinicia el navegador al cambiar)</translation>
-+<translation id="5269013776332980665">Copiando la caché al almacenamiento seleccionado; el navegador se reiniciará…</translation>
++<translation id="4598897700954720556">Guardando la caché HTTP y multimedia en la tarjeta SD adoptada (la copia tarda un poco; Gemnium se reiniciará automáticamente al cambiar)</translation>
++<translation id="2612478486578234007">Guardando la caché HTTP y multimedia en el almacenamiento interno (la copia tarda un poco; Gemnium se reiniciará automáticamente al cambiar)</translation>
++<translation id="9184853544706992535">Copiando la caché al almacenamiento seleccionado (esto tarda un poco; Gemnium se reiniciará automáticamente)…</translation>
 +<translation id="5710859472645287511">No disponible (no se detectó ninguna tarjeta SD adoptada; usando almacenamiento interno)</translation>
 +<translation id="9183043509202447661">Límite de caché en disco</translation>
 +<translation id="5929144266076601293">Predeterminado (automático)</translation>
@@ -833,7 +833,7 @@ index 5cbe4d81e1..9b23e57c1a 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
-index a1340d8f39..684218268e 100644
+index a1340d8f39..8867323892 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_fr.xtb
 @@ -2219,4 +2219,13 @@ Pour modifier ce paramètre, <ph name="BEGIN_LINK" />supprimez les données Gemn
@@ -842,9 +842,9 @@ index a1340d8f39..684218268e 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, onglet de navigation privée</translation>
 +<translation id="204189168195920237">Mise en cache</translation>
 +<translation id="8395079798731074378">Utiliser la carte SD pour le cache</translation>
-+<translation id="6064606152459716713">Stockage du cache HTTP et multimédia sur la carte SD adoptée (copie le cache et redémarre le navigateur après modification)</translation>
-+<translation id="6888448661330960411">Stockage du cache HTTP et multimédia sur le stockage interne (copie le cache et redémarre le navigateur après modification)</translation>
-+<translation id="5269013776332980665">Copie du cache vers le stockage sélectionné ; le navigateur va redémarrer…</translation>
++<translation id="4598897700954720556">Stockage du cache HTTP et multimédia sur la carte SD adoptée (la copie prend un certain temps ; Gemnium redémarrera automatiquement après modification)</translation>
++<translation id="2612478486578234007">Stockage du cache HTTP et multimédia sur le stockage interne (la copie prend un certain temps ; Gemnium redémarrera automatiquement après modification)</translation>
++<translation id="9184853544706992535">Copie du cache vers le stockage sélectionné (cela prend un certain temps ; Gemnium redémarrera automatiquement)…</translation>
 +<translation id="5710859472645287511">Indisponible (aucune carte SD adoptée détectée ; utilisation du stockage interne)</translation>
 +<translation id="9183043509202447661">Limite du cache disque</translation>
 +<translation id="5929144266076601293">Par défaut (automatique)</translation>
@@ -852,7 +852,7 @@ index a1340d8f39..684218268e 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
-index 21d07e104b..4526d4f691 100644
+index 21d07e104b..5d8e184efa 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_it.xtb
 @@ -2219,4 +2219,13 @@ Per modificare questa impostazione, <ph name="BEGIN_LINK" />elimina i dati di Ge
@@ -861,9 +861,9 @@ index 21d07e104b..4526d4f691 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, scheda Incognito</translation>
 +<translation id="204189168195920237">Cache</translation>
 +<translation id="8395079798731074378">Usa scheda SD per la cache</translation>
-+<translation id="6064606152459716713">Archiviazione della cache HTTP e multimediale sulla scheda SD adottata (copia la cache e riavvia il browser alla modifica)</translation>
-+<translation id="6888448661330960411">Archiviazione della cache HTTP e multimediale nella memoria interna (copia la cache e riavvia il browser alla modifica)</translation>
-+<translation id="5269013776332980665">Copia della cache nella memoria selezionata; il browser verrà riavviato…</translation>
++<translation id="4598897700954720556">Archiviazione della cache HTTP e multimediale sulla scheda SD adottata (la copia richiede un po' di tempo; Gemnium si riavvierà automaticamente alla modifica)</translation>
++<translation id="2612478486578234007">Archiviazione della cache HTTP e multimediale nella memoria interna (la copia richiede un po' di tempo; Gemnium si riavvierà automaticamente alla modifica)</translation>
++<translation id="9184853544706992535">Copia della cache nella memoria selezionata (richiede un po' di tempo; Gemnium si riavvierà automaticamente)…</translation>
 +<translation id="5710859472645287511">Non disponibile (nessuna scheda SD adottata rilevata; uso della memoria interna)</translation>
 +<translation id="9183043509202447661">Limite cache su disco</translation>
 +<translation id="5929144266076601293">Predefinito (automatico)</translation>
@@ -871,7 +871,7 @@ index 21d07e104b..4526d4f691 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
-index 4965603971..60bb7b4045 100644
+index 4965603971..5444c98a44 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ja.xtb
 @@ -2219,4 +2219,13 @@ Gemnium を使いやすくするためにデータを使用するその他の設
@@ -880,9 +880,9 @@ index 4965603971..60bb7b4045 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />、シークレット タブ</translation>
 +<translation id="204189168195920237">キャッシュ</translation>
 +<translation id="8395079798731074378">キャッシュに SD カードを使用</translation>
-+<translation id="6064606152459716713">HTTP とメディアのキャッシュを内部ストレージ化した SD カードに保存します（変更時にキャッシュをコピーしてブラウザを再起動）</translation>
-+<translation id="6888448661330960411">HTTP とメディアのキャッシュを内部ストレージに保存します（変更時にキャッシュをコピーしてブラウザを再起動）</translation>
-+<translation id="5269013776332980665">選択したストレージにキャッシュをコピーしています。ブラウザを再起動します…</translation>
++<translation id="4598897700954720556">HTTP とメディアのキャッシュを内部ストレージ化した SD カードに保存します（コピーにはしばらく時間がかかり、変更後に Gemnium が自動的に再起動します）</translation>
++<translation id="2612478486578234007">HTTP とメディアのキャッシュを内部ストレージに保存します（コピーにはしばらく時間がかかり、変更後に Gemnium が自動的に再起動します）</translation>
++<translation id="9184853544706992535">選択したストレージにキャッシュをコピーしています（しばらく時間がかかります。完了後に Gemnium が自動的に再起動します）…</translation>
 +<translation id="5710859472645287511">利用不可（内部ストレージ化された SD カードが見つかりません。内部ストレージを使用します）</translation>
 +<translation id="9183043509202447661">ディスクキャッシュの上限</translation>
 +<translation id="5929144266076601293">デフォルト（自動）</translation>
@@ -890,7 +890,7 @@ index 4965603971..60bb7b4045 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
-index 7f68980c32..874e24feb7 100644
+index 7f68980c32..2f17dbfcdd 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ko.xtb
 @@ -2219,4 +2219,13 @@ Gemnium 환경을 개선하는 데 데이터를 사용하는 설정을 더 보
@@ -899,9 +899,9 @@ index 7f68980c32..874e24feb7 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, 시크릿 탭</translation>
 +<translation id="204189168195920237">캐싱</translation>
 +<translation id="8395079798731074378">캐시에 SD 카드 사용</translation>
-+<translation id="6064606152459716713">내부 저장소로 통합된 SD 카드에 HTTP 및 미디어 캐시 저장(변경 시 캐시 복사 후 브라우저 다시 시작)</translation>
-+<translation id="6888448661330960411">내부 저장소에 HTTP 및 미디어 캐시 저장(변경 시 캐시 복사 후 브라우저 다시 시작)</translation>
-+<translation id="5269013776332980665">선택한 저장소로 캐시 복사 중입니다. 브라우저가 다시 시작됩니다…</translation>
++<translation id="4598897700954720556">내부 저장소로 통합된 SD 카드에 HTTP 및 미디어 캐시 저장(복사에 시간이 다소 걸리며 변경 시 Gemnium이 자동으로 다시 시작됩니다)</translation>
++<translation id="2612478486578234007">내부 저장소에 HTTP 및 미디어 캐시 저장(복사에 시간이 다소 걸리며 변경 시 Gemnium이 자동으로 다시 시작됩니다)</translation>
++<translation id="9184853544706992535">선택한 저장소로 캐시 복사 중(시간이 다소 걸리며 완료 후 Gemnium이 자동으로 다시 시작됩니다)…</translation>
 +<translation id="5710859472645287511">사용 불가(통합된 SD 카드가 감지되지 않음, 내부 저장소 사용)</translation>
 +<translation id="9183043509202447661">디스크 캐시 한도</translation>
 +<translation id="5929144266076601293">기본값(자동)</translation>
@@ -909,7 +909,7 @@ index 7f68980c32..874e24feb7 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
-index 77ce85ee1f..61661ff40e 100644
+index 77ce85ee1f..590c301457 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_nl.xtb
 @@ -2219,4 +2219,13 @@ Als je deze instelling wilt wijzigen, <ph name="BEGIN_LINK" />verwijder je de Ge
@@ -918,9 +918,9 @@ index 77ce85ee1f..61661ff40e 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, incognitotabblad</translation>
 +<translation id="204189168195920237">Caching</translation>
 +<translation id="8395079798731074378">SD-kaart gebruiken voor cache</translation>
-+<translation id="6064606152459716713">HTTP- en mediacache opslaan op geadopteerde SD-kaart (kopieert cache en herstart de browser bij wijziging)</translation>
-+<translation id="6888448661330960411">HTTP- en mediacache opslaan op interne opslag (kopieert cache en herstart de browser bij wijziging)</translation>
-+<translation id="5269013776332980665">Cache kopiëren naar geselecteerde opslag; de browser wordt opnieuw opgestart…</translation>
++<translation id="4598897700954720556">HTTP- en mediacache opslaan op geadopteerde SD-kaart (kopiëren duurt even; Gemnium start automatisch opnieuw op bij wijziging)</translation>
++<translation id="2612478486578234007">HTTP- en mediacache opslaan op interne opslag (kopiëren duurt even; Gemnium start automatisch opnieuw op bij wijziging)</translation>
++<translation id="9184853544706992535">Cache kopiëren naar geselecteerde opslag (dit duurt even; Gemnium start automatisch opnieuw op)…</translation>
 +<translation id="5710859472645287511">Niet beschikbaar (geen geadopteerde SD-kaart gedetecteerd; interne opslag wordt gebruikt)</translation>
 +<translation id="9183043509202447661">Limiet schijfcache</translation>
 +<translation id="5929144266076601293">Standaard (automatisch)</translation>
@@ -928,7 +928,7 @@ index 77ce85ee1f..61661ff40e 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
-index d7ba9aeee2..a5d1d162e7 100644
+index d7ba9aeee2..78c31a538d 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pl.xtb
 @@ -2219,4 +2219,13 @@ Aby zmienić to ustawienie, <ph name="BEGIN_LINK" />wyczyść dane Gemnium na sw
@@ -937,9 +937,9 @@ index d7ba9aeee2..a5d1d162e7 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, karta incognito</translation>
 +<translation id="204189168195920237">Pamięć podręczna</translation>
 +<translation id="8395079798731074378">Użyj karty SD do buforowania</translation>
-+<translation id="6064606152459716713">Przechowywanie pamięci podręcznej HTTP i multimediów na zaadoptowanej karcie SD (kopiuje pamięć i uruchamia ponownie przeglądarkę po zmianie)</translation>
-+<translation id="6888448661330960411">Przechowywanie pamięci podręcznej HTTP i multimediów w pamięci wewnętrznej (kopiuje pamięć i uruchamia ponownie przeglądarkę po zmianie)</translation>
-+<translation id="5269013776332980665">Kopiowanie pamięci podręcznej do wybranej lokalizacji; przeglądarka zostanie uruchomiona ponownie…</translation>
++<translation id="4598897700954720556">Przechowywanie pamięci podręcznej HTTP i multimediów na zaadoptowanej karcie SD (kopiowanie chwilę potrwa; Gemnium uruchomi się ponownie automatycznie po zmianie)</translation>
++<translation id="2612478486578234007">Przechowywanie pamięci podręcznej HTTP i multimediów w pamięci wewnętrznej (kopiowanie chwilę potrwa; Gemnium uruchomi się ponownie automatycznie po zmianie)</translation>
++<translation id="9184853544706992535">Kopiowanie pamięci podręcznej do wybranej lokalizacji (to chwilę potrwa; Gemnium uruchomi się ponownie automatycznie)…</translation>
 +<translation id="5710859472645287511">Niedostępne (nie wykryto zaadoptowanej karty SD; używana jest pamięć wewnętrzna)</translation>
 +<translation id="9183043509202447661">Limit pamięci podręcznej dysku</translation>
 +<translation id="5929144266076601293">Domyślny (automatyczny)</translation>
@@ -947,7 +947,7 @@ index d7ba9aeee2..a5d1d162e7 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
-index 0722de2a5d..60634163fb 100644
+index 0722de2a5d..1eec84fac7 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-BR.xtb
 @@ -2220,4 +2220,13 @@ Para mudar essa configuração, <ph name="BEGIN_LINK" />exclua os dados do Gemni
@@ -956,9 +956,9 @@ index 0722de2a5d..60634163fb 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" /> (guia anônima)</translation>
 +<translation id="204189168195920237">Cache</translation>
 +<translation id="8395079798731074378">Usar cartão SD para cache</translation>
-+<translation id="6064606152459716713">Armazenando cache HTTP e de mídia no cartão SD adotado (copia o cache e reinicia o navegador ao alterar)</translation>
-+<translation id="6888448661330960411">Armazenando cache HTTP e de mídia no armazenamento interno (copia o cache e reinicia o navegador ao alterar)</translation>
-+<translation id="5269013776332980665">Copiando cache para o armazenamento selecionado; o navegador será reiniciado…</translation>
++<translation id="4598897700954720556">Armazenando cache HTTP e de mídia no cartão SD adotado (a cópia demora um pouco; o Gemnium será reiniciado automaticamente ao alterar)</translation>
++<translation id="2612478486578234007">Armazenando cache HTTP e de mídia no armazenamento interno (a cópia demora um pouco; o Gemnium será reiniciado automaticamente ao alterar)</translation>
++<translation id="9184853544706992535">Copiando cache para o armazenamento selecionado (isso demora um pouco; o Gemnium será reiniciado automaticamente)…</translation>
 +<translation id="5710859472645287511">Indisponível (nenhum cartão SD adotado detectado; usando armazenamento interno)</translation>
 +<translation id="9183043509202447661">Limite de cache em disco</translation>
 +<translation id="5929144266076601293">Padrão (automático)</translation>
@@ -966,7 +966,7 @@ index 0722de2a5d..60634163fb 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
-index d57689b857..63a6766b39 100644
+index d57689b857..4d8ef61aa8 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_pt-PT.xtb
 @@ -2219,4 +2219,13 @@ Para alterar esta definição, <ph name="BEGIN_LINK" />elimine os dados do Gemni
@@ -975,9 +975,9 @@ index d57689b857..63a6766b39 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />, separador de navegação anónima</translation>
 +<translation id="204189168195920237">Cache</translation>
 +<translation id="8395079798731074378">Utilizar cartão SD para cache</translation>
-+<translation id="6064606152459716713">A armazenar cache HTTP e de multimédia no cartão SD adotado (copia a cache e reinicia o navegador ao alterar)</translation>
-+<translation id="6888448661330960411">A armazenar cache HTTP e de multimédia no armazenamento interno (copia a cache e reinicia o navegador ao alterar)</translation>
-+<translation id="5269013776332980665">A copiar a cache para o armazenamento selecionado; o navegador será reiniciado…</translation>
++<translation id="4598897700954720556">A armazenar cache HTTP e de multimédia no cartão SD adotado (a cópia demora algum tempo; o Gemnium será reiniciado automaticamente ao alterar)</translation>
++<translation id="2612478486578234007">A armazenar cache HTTP e de multimédia no armazenamento interno (a cópia demora algum tempo; o Gemnium será reiniciado automaticamente ao alterar)</translation>
++<translation id="9184853544706992535">A copiar a cache para o armazenamento selecionado (isto demora algum tempo; o Gemnium será reiniciado automaticamente)…</translation>
 +<translation id="5710859472645287511">Indisponível (nenhum cartão SD adotado detetado; a utilizar armazenamento interno)</translation>
 +<translation id="9183043509202447661">Limite da cache em disco</translation>
 +<translation id="5929144266076601293">Predefinição (automático)</translation>
@@ -985,7 +985,7 @@ index d57689b857..63a6766b39 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
-index 053e871aa5..2058f8911b 100644
+index 053e871aa5..e24bf76c33 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_ru.xtb
 @@ -2219,4 +2219,13 @@
@@ -994,9 +994,9 @@ index 053e871aa5..2058f8911b 100644
  <translation id="99907655649633293">Вкладка инкогнито "<ph name="TAB_TITLE" />"</translation>
 +<translation id="204189168195920237">Кэширование</translation>
 +<translation id="8395079798731074378">Использовать SD-карту для кэша</translation>
-+<translation id="6064606152459716713">Хранение HTTP- и медиакэша на подключенной SD-карте (копирует кэш и перезапускает браузер при изменении)</translation>
-+<translation id="6888448661330960411">Хранение HTTP- и медиакэша во внутренней памяти (копирует кэш и перезапускает браузер при изменении)</translation>
-+<translation id="5269013776332980665">Копирование кэша в выбранное хранилище; браузер будет перезапущен…</translation>
++<translation id="4598897700954720556">Хранение HTTP- и медиакэша на подключенной SD-карте (копирование займёт некоторое время; Gemnium перезапустится автоматически при изменении)</translation>
++<translation id="2612478486578234007">Хранение HTTP- и медиакэша во внутренней памяти (копирование займёт некоторое время; Gemnium перезапустится автоматически при изменении)</translation>
++<translation id="9184853544706992535">Копирование кэша в выбранное хранилище (это займёт некоторое время; Gemnium перезапустится автоматически)…</translation>
 +<translation id="5710859472645287511">Недоступно (подключенная SD-карта не обнаружена; используется внутренняя память)</translation>
 +<translation id="9183043509202447661">Лимит дискового кэша</translation>
 +<translation id="5929144266076601293">По умолчанию (автоматически)</translation>
@@ -1004,7 +1004,7 @@ index 053e871aa5..2058f8911b 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
-index 96a743d9aa..84b06db553 100644
+index 96a743d9aa..58cfbe0bc7 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_uk.xtb
 @@ -2219,4 +2219,13 @@
@@ -1013,9 +1013,9 @@ index 96a743d9aa..84b06db553 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" /> (анонімна вкладка)</translation>
 +<translation id="204189168195920237">Кешування</translation>
 +<translation id="8395079798731074378">Використовувати SD-карту для кешу</translation>
-+<translation id="6064606152459716713">Зберігання HTTP- та медіакешу на адаптованій SD-карті (копіює кеш і перезапускає браузер після зміни)</translation>
-+<translation id="6888448661330960411">Зберігання HTTP- та медіакешу у внутрішній пам’яті (копіює кеш і перезапускає браузер після зміни)</translation>
-+<translation id="5269013776332980665">Копіювання кешу до вибраного сховища; браузер буде перезапущено…</translation>
++<translation id="4598897700954720556">Зберігання HTTP- та медіакешу на адаптованій SD-карті (копіювання триватиме деякий час; Gemnium перезапуститься автоматично після зміни)</translation>
++<translation id="2612478486578234007">Зберігання HTTP- та медіакешу у внутрішній пам’яті (копіювання триватиме деякий час; Gemnium перезапуститься автоматично після зміни)</translation>
++<translation id="9184853544706992535">Копіювання кешу до вибраного сховища (це триватиме деякий час; Gemnium перезапуститься автоматично)…</translation>
 +<translation id="5710859472645287511">Недоступно (адаптовану SD-карту не виявлено; використовується внутрішня пам’ять)</translation>
 +<translation id="9183043509202447661">Ліміт дискового кешу</translation>
 +<translation id="5929144266076601293">За замовчуванням (автоматично)</translation>
@@ -1023,7 +1023,7 @@ index 96a743d9aa..84b06db553 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
-index e41e9176ba..2c159c5a0b 100644
+index e41e9176ba..13e676bdc8 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-CN.xtb
 @@ -2217,4 +2217,13 @@
@@ -1032,9 +1032,9 @@ index e41e9176ba..2c159c5a0b 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />，无痕式标签页</translation>
 +<translation id="204189168195920237">缓存</translation>
 +<translation id="8395079798731074378">使用 SD 卡进行缓存</translation>
-+<translation id="6064606152459716713">将 HTTP 和媒体缓存存储在已合并的 SD 卡上（更改时将复制缓存并重启浏览器）</translation>
-+<translation id="6888448661330960411">将 HTTP 和媒体缓存存储在内部存储空间中（更改时将复制缓存并重启浏览器）</translation>
-+<translation id="5269013776332980665">正在将缓存复制到所选存储空间，浏览器即将重启…</translation>
++<translation id="4598897700954720556">将 HTTP 和媒体缓存存储在已合并的 SD 卡上（复制需要一些时间，更改后 Gemnium 将自动重启）</translation>
++<translation id="2612478486578234007">将 HTTP 和媒体缓存存储在内部存储空间中（复制需要一些时间，更改后 Gemnium 将自动重启）</translation>
++<translation id="9184853544706992535">正在将缓存复制到所选存储空间（这需要一些时间，完成后 Gemnium 将自动重启）…</translation>
 +<translation id="5710859472645287511">不可用（未检测到已合并的 SD 卡；正在使用内部存储空间）</translation>
 +<translation id="9183043509202447661">磁盘缓存上限</translation>
 +<translation id="5929144266076601293">默认（自动）</translation>
@@ -1042,7 +1042,7 @@ index e41e9176ba..2c159c5a0b 100644
  </translationbundle>
 \ No newline at end of file
 diff --git a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
-index 4fccd72e13..03b5dd46ab 100644
+index 4fccd72e13..260b3be97b 100644
 --- a/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
 +++ b/chrome/browser/ui/android/strings/translations/android_chrome_strings_zh-TW.xtb
 @@ -2219,4 +2219,13 @@
@@ -1051,9 +1051,9 @@ index 4fccd72e13..03b5dd46ab 100644
  <translation id="99907655649633293"><ph name="TAB_TITLE" />，無痕分頁</translation>
 +<translation id="204189168195920237">快取</translation>
 +<translation id="8395079798731074378">使用 SD 卡進行快取</translation>
-+<translation id="6064606152459716713">將 HTTP 與媒體快取儲存在已合併的 SD 卡上（變更時會複製快取並重新啟動瀏覽器）</translation>
-+<translation id="6888448661330960411">將 HTTP 與媒體快取儲存在內部儲存空間中（變更時會複製快取並重新啟動瀏覽器）</translation>
-+<translation id="5269013776332980665">正在將快取複製到選取的儲存空間，瀏覽器即將重新啟動…</translation>
++<translation id="4598897700954720556">將 HTTP 與媒體快取儲存在已合併的 SD 卡上（複製需要一些時間，變更後 Gemnium 將自動重新啟動）</translation>
++<translation id="2612478486578234007">將 HTTP 與媒體快取儲存在內部儲存空間中（複製需要一些時間，變更後 Gemnium 將自動重新啟動）</translation>
++<translation id="9184853544706992535">正在將快取複製到選取的儲存空間（這需要一些時間，完成後 Gemnium 將自動重新啟動）…</translation>
 +<translation id="5710859472645287511">無法使用（未偵測到已合併的 SD 卡；目前使用內部儲存空間）</translation>
 +<translation id="9183043509202447661">磁碟快取上限</translation>
 +<translation id="5929144266076601293">預設（自動）</translation>
