@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nicole <nicole@builder01>
+Date: Sun, 13 Dec 2026 11:25:00 +0000
+Subject: [PATCH 00] Restore baseline ARMv8.0-A compatibility for legacy arm64 handsets
+
+Upstream Chromium M160 (commit b8b6c6c89123) enabled unconditional Armv8.2-A
+features (+v8.2a, +lse, +rcpc, +dotprod, +fullfp16) for is_desktop_android
+arm64 builds, causing SIGILL on startup on older ARMv8.0-A SoCs (such as
+Kirin 970, Snapdragon 835/660, and Exynos 8895).
+
+Enable this patch by renaming it to 00-armv8a-compat.patch before running
+./build_gemnium.sh if you are compiling for legacy ARMv8.0-A hardware.
+---
+ build/config/compiler/BUILD.gn | 34 ----------------------------------
+ 1 file changed, 34 deletions(-)
+
+diff --git a/build/config/compiler/BUILD.gn b/build/config/compiler/BUILD.gn
+index 0000000000000..1111111111111 100644
+--- a/build/config/compiler/BUILD.gn
++++ b/build/config/compiler/BUILD.gn
+@@ -1429,40 +1429,6 @@ config("compiler") {
+ 
+   asmflags = cflags
+ 
+-  if (is_desktop_android && current_cpu == "arm64") {
+-    # Android Desktop arm64 devices guarantee at least Armv8.2-A with LSE,
+-    # LRCPC, DotProd, and FP16. Pass these as Clang -target-feature flags
+-    # rather than -march= so per-target -march= overrides (e.g. crc32c, libyuv)
+-    # do not drop baseline features, and place them after asmflags so
+-    # -Xclang flags are not passed to the assembler.
+-    if (is_clang) {
+-      cflags += [
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+v8.2a",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+lse",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+rcpc",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+dotprod",
+-        "-Xclang",
+-        "-target-feature",
+-        "-Xclang",
+-        "+fullfp16",
+-      ]
+-    }
+-    rustflags += [
+-      "-Ctarget-feature=+crc,+lse,+rdm,+rcpc,+dotprod,+fp16,-outline-atomics",
+-    ]
+-  }
+ }
+ 
+ # This provides options that make the build deterministic, so that the same

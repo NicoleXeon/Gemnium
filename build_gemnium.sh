@@ -3,6 +3,7 @@ set -euo pipefail
 
 CHROMIUM_TAG="160.0.8195.35"
 GEMNIUM_REVISION="-r2"
+APK_ARCH="arm64-v8.2a"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
 CONTAINER_NAME="gemnium-builder"
@@ -155,8 +156,9 @@ set -euo pipefail
 CHROMIUM_TAG="$1"
 WORKDIR="$2"
 GEMNIUM_REVISION="${3:-}"
-RUN_AUDIT="${4:-0}"
-AUDIT_REASON="${5:-}"
+APK_ARCH="${4:-arm64-v8.2a}"
+RUN_AUDIT="${5:-0}"
+AUDIT_REASON="${6:-}"
 CHROMIUM_REPO="https://chromium.googlesource.com/chromium/src.git"
 
 cd "$WORKDIR"
@@ -444,7 +446,7 @@ autoninja -C out/Release chrome_public_apk
 
 # 6. Post-build compiled APK binary & endpoint gatekeeper + export
 APK_SRC="$WORKDIR/chromium/src/out/Release/apks/ChromePublic.apk"
-APK_NAME="Gemnium-${CHROMIUM_TAG}${GEMNIUM_REVISION}-arm64-v8a.apk"
+APK_NAME="Gemnium-${CHROMIUM_TAG}${GEMNIUM_REVISION}-${APK_ARCH}.apk"
 RELEASE_DIR="$WORKDIR/releases"
 
 if [ ! -f "$APK_SRC" ]; then
@@ -479,4 +481,4 @@ INNER
 chmod +x "$WORKDIR/build_gemnium.sh" "$WORKDIR/.inner_build.sh"
 TTY_FLAG=()
 [ -t 1 ] && TTY_FLAG=(-t)
-docker exec "${TTY_FLAG[@]}" -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR" "$GEMNIUM_REVISION" "$RUN_AUDIT" "$AUDIT_REASON"
+docker exec "${TTY_FLAG[@]}" -u "$CONTAINER_USER" "$CONTAINER_NAME" "$WORKDIR/.inner_build.sh" "$CHROMIUM_TAG" "$WORKDIR" "$GEMNIUM_REVISION" "$APK_ARCH" "$RUN_AUDIT" "$AUDIT_REASON"

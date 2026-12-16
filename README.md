@@ -4,9 +4,11 @@
 
 # Gemnium Browser
 
-Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android (`arm64-v8a`, package ID `com.gemnium.browser`) engineered for responsive performance, privacy, and native desktop extension support on phone handsets.
+Gemnium is a blazing fast, self-compiled, de-Googled Chromium build for Android (`arm64-v8.2a`, package ID `com.gemnium.browser`) engineered for responsive performance, privacy, and native desktop extension support on phone handsets.
 
 Instead of maintaining a heavy C++ fork, Gemnium builds directly on upstream Chromium's `is_desktop_android` architecture (currently tracking `160.0.8195.35`) and layers a clean, declarative Java/XML patchset and GRIT string pass on top.
+
+> **Hardware Requirement (`ARMv8.2-A`+):** Starting with Chromium M160 (`160.0.8195.35`), upstream's `is_desktop_android` target compiles C++ and Rust code with unconditional ARMv8.2-A instructions (`LSE`, `LRCPC`, `DotProd`, and `FP16`). Official Gemnium binaries follow upstream Chromium's baseline and require a 64-bit SoC from roughly 2018 or newer (Snapdragon 845/710+, Kirin 980+, Exynos 9810+, Tensor, or Dimensity, matching modern LineageOS hardware baselines). Older ARMv8.0-A handsets (such as Kirin 970 or Snapdragon 835/660) will crash on launch with `SIGILL`. Gemnium is maintained by a one-woman army on an aging Xeon workstation, so building and auditing dual `arm64-v8a` and `arm64-v8.2a` release trees (~16 hours per milestone) is not sustainable. If you want to run Gemnium on legacy ARMv8.0-A hardware, clone this repository, enable `patches/00-armv8a-compat.patch.disabled`, and compile your own build (see [Building for Legacy ARMv8.0-A Handsets](#building-for-legacy-armv80-a-handsets)).
 
 
 ## Philosophy
@@ -102,13 +104,22 @@ Moving an entire Chromium APK onto adopted external storage (`/mnt/expand`) brea
 
 3. Once complete, the compiled APK is written to:
    ```text
-   releases/Gemnium-[baseline Chromium]-[Gemnium Release]-arm64-v8a.apk
+   releases/Gemnium-[baseline Chromium]-[Gemnium Release]-arm64-v8.2a.apk
    ```
 
 4. Install onto your device over ADB:
    ```bash
    adb install -r Gemnium-*.apk
    ```
+
+### Building for Legacy ARMv8.0-A Handsets
+
+To target pre-2018 ARMv8.0-A devices, enable the optional compatibility patch before running `./build_gemnium.sh` (note that changing compiler flags triggers a full cold recompile):
+
+```bash
+mv patches/00-armv8a-compat.patch.disabled patches/00-armv8a-compat.patch
+./build_gemnium.sh
+```
 
 ## Automated Supply-Chain & Endpoint Audit Gates
 
@@ -217,7 +228,7 @@ mtalk.google.com
 
 ## Updates & Releases
 
-Prebuilt `arm64-v8a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8a` Chromium build sits around ~281 MiB—down from ~350 MiB—well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
+Prebuilt `arm64-v8.2a` APKs are published directly under **GitHub Releases** roughly once a month to track upstream Chromium security milestones, along with occasional patchset revisions on the same milestone. (Because a full `arm64-v8.2a` Chromium build sits around ~281 MiB—down from ~350 MiB—well above IzzyOnDroid's 30 MB per-app limit, GitHub Releases paired with Obtainium is the primary distribution channel.)
 
 To keep Gemnium strictly zero-telemetry with zero background network connections on startup, no self-update checker is built into the browser. Instead, track new builds externally using **Obtainium**:
 
