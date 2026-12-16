@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CHROMIUM_TAG="160.0.8195.35"
-GEMNIUM_REVISION="-r2"
+GEMNIUM_REVISION="-r3"
 APK_ARCH="arm64-v8.2a"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"

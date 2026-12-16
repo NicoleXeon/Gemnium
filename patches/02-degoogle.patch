@@ -1441,3 +1441,70 @@ index a34a5fe875..af18d2b14e 100644
  if (dfmify_dev_ui) {
    chrome_module_descs += [ dev_ui_module_desc ]
  }
+diff --git a/components/browsing_data/core/features.cc b/components/browsing_data/core/features.cc
+index a225b7b72f..ff0266ea52 100644
+--- a/components/browsing_data/core/features.cc
++++ b/components/browsing_data/core/features.cc
+@@ -10,7 +10,7 @@
+ namespace browsing_data::features {
+ #if BUILDFLAG(IS_ANDROID)
+ BASE_FEATURE(kBrowsingDataModel, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDbdPasswordRemovalOnAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+ #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
+index 223a2920c7..841afaeb13 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/browsing_data/ClearBrowsingDataFragment.java
+@@ -19,7 +19,6 @@ import android.text.TextUtils;
+ import android.view.LayoutInflater;
+ import android.view.Menu;
+ import android.view.MenuInflater;
+-import android.view.MenuItem;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.widget.Button;
+@@ -47,7 +46,6 @@ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.R;
+ import org.chromium.chrome.browser.browsing_data.BrowsingDataCounterBridge.BrowsingDataCounterCallback;
+ import org.chromium.chrome.browser.browsing_data.TimePeriodUtils.TimePeriodSpinnerOption;
+-import org.chromium.chrome.browser.feedback.HelpAndFeedbackLauncherFactory;
+ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.multiwindow.MultiInstanceManager.PersistedInstanceType;
+ import org.chromium.chrome.browser.multiwindow.MultiWindowUtils;
+@@ -74,7 +72,6 @@ import org.chromium.components.browser_ui.settings.SettingsNavigation;
+ import org.chromium.components.browser_ui.settings.SettingsUtils;
+ import org.chromium.components.browser_ui.settings.SpinnerPreference;
+ import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
+-import org.chromium.components.browser_ui.util.TraceEventVectorDrawableCompat;
+ import org.chromium.components.browsing_data.DeleteBrowsingDataAction;
+ import org.chromium.components.embedder_support.util.UrlConstants;
+ import org.chromium.components.search_engines.TemplateUrl;
+@@ -1064,25 +1061,6 @@ public class ClearBrowsingDataFragment extends ChromeBaseSettingsFragment
+     @Override
+     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+         menu.clear();
+-        MenuItem help =
+-                menu.add(Menu.NONE, R.id.menu_id_targeted_help, Menu.NONE, getHelpMenuStringRes());
+-        help.setIcon(
+-                TraceEventVectorDrawableCompat.create(
+-                        getResources(), R.drawable.ic_help_24dp, getActivity().getTheme()));
+-        help.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+-    }
+-
+-    @Override
+-    public boolean onOptionsItemSelected(MenuItem item) {
+-        if (item.getItemId() == R.id.menu_id_targeted_help) {
+-            HelpAndFeedbackLauncherFactory.getForProfile(getProfile())
+-                    .show(
+-                            getActivity(),
+-                            getString(R.string.help_context_clear_browsing_data),
+-                            null);
+-            return true;
+-        }
+-        return super.onOptionsItemSelected(item);
+     }
+ 
+     /** Get the last focused activity that has not been destroyed. */
