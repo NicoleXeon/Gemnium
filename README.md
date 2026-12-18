@@ -6,7 +6,7 @@
 
 Gemnium is a lean, de-Googled Chromium browser for Android (`com.gemnium.browser`) that runs full desktop Manifest V3 extensions on phone handsets without Google sign-in, telemetry, or background phone-home traffic.
 
-Rather than maintaining a heavy C++ fork that lags months behind upstream security fixes, Gemnium builds directly on upstream Chromium's `is_desktop_android` target (currently tracking `160.0.8195.35`) with a small, auditable Java/XML patchset. You get stock Chromium speed and site compatibility, desktop extensions inside the 3-dot menu, native HTML bookmark import/export, and optional adopted SD card caching.
+Rather than maintaining a heavy C++ fork that lags months behind upstream security fixes, Gemnium builds directly on upstream Chromium's `is_desktop_android` target (currently tracking `160.0.8195.60`) with a small, auditable Java/XML patchset. You get stock Chromium speed and site compatibility, desktop extensions inside the 3-dot menu, native HTML bookmark import/export, and optional adopted SD card caching.
 
 **[Download APK (GitHub Releases)](https://github.com/NicoleXeon/Gemnium/releases)** &nbsp;|&nbsp; **[Add to Obtainium (One-Click Import)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.gemnium.browser%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FNicoleXeon%2FGemnium%22%2C%22author%22%3A%22NicoleXeon%22%2C%22name%22%3A%22Gemnium%22%7D)**
 
