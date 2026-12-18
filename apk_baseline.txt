@@ -1,6 +1,6 @@
 # Gemnium Compiled APK Security Baseline
 # Tracks native .so libraries, DEX package namespaces, and embedded URLs inside the built APK.
-LIB	lib/arm64-v8a/libchrome.so	d2aa84908d158f55592fbe5e09eaca055fad72eaf808aa13d701ca5439fae0b7	230951496
+LIB	lib/arm64-v8a/libchrome.so	e6d34538e8952b4c836827e39e2b0e63826891f8f6e552931f91f306adc66541	231017032
 LIB	lib/arm64-v8a/libchromium_android_linker.so	ee04797ca0e3e9f7ce6968eb43269a0d35a3f1c1cf950b363066d24a36182a06	15392
 LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	a320c89513148b6684da096ef913c055e9c25fbd476f26e9418494a608529509	4560
 PKG	J
@@ -1085,9 +1085,15 @@ URL	https://crbug.com/584989425
 URL	https://crbug.com/587021111
 URL	https://crbug.com/587219560
 URL	https://crbug.com/587337006
+URL	https://crbug.com/588864303
+URL	https://crbug.com/589368929
 URL	https://crbug.com/589728740
 URL	https://crbug.com/590811404
+URL	https://crbug.com/591192563
+URL	https://crbug.com/591811902
 URL	https://crbug.com/592333142
+URL	https://crbug.com/594317280
+URL	https://crbug.com/594317281
 URL	https://crbug.com/619103
 URL	https://crbug.com/981419
 URL	https://crbug.com/chromium/1361662
