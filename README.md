@@ -12,6 +12,8 @@ Rather than maintaining a heavy C++ fork that lags months behind upstream securi
 
 > **Device Compatibility (`ARMv8.2-A`+):** Official binaries require a 64-bit SoC from roughly 2018 or newer (Snapdragon 845/710+, Kirin 980+, Exynos 9810+, Tensor, or Dimensity). See [Device Compatibility & Legacy Builds](#device-compatibility--legacy-builds) if you run older ARMv8.0-A hardware.
 
+> **Christmas Release (`160.0.8195.60-r1`):** Merry Christmas! Treat this build as a small holiday present: `160.0.8195.60-r1` enables Profile-Guided Optimization (`chrome_pgo_phase = 2`) to speed up hot paths and cut `libchrome.so` by ~36.1 MB (15.6%, from 231.0 MB down to 194.9 MB), strips out more DevTools AI and Gemini Enterprise leftovers, and passed both the live packet audit (`audit_gemnium.sh`) and `exodus-standalone` (0 trackers).
+
 ## Screenshots
 
 <p align="center">
@@ -27,7 +29,7 @@ Rather than maintaining a heavy C++ fork that lags months behind upstream securi
 - **Desktop Extensions on Phone Viewports:** Enables Chromium's native `ExtensionsToolbarCoordinator` on `ToolbarPhone` and exposes installed extensions with full-color icons and native HTML popups directly inside the main 3-dot app menu (`04-extensions-ui.patch`).
 - **No Google Sign-In or Telemetry:** Strips Google account sign-in and sync entry points, removes dead Autofill with Google UI and subpage entries, and disables background services, field trial configs, and reporting at build time (`02-degoogle.patch`).
 - **Clean Manifest & Zero Trackers:** Removes residual Google Play Services, Firebase Cloud Messaging (`c2dm`, `FirebaseInstanceIdReceiver`, `FirebaseMessagingService`), `GoogleApiActivity`, AdServices (`ACCESS_ADSERVICES_ATTRIBUTION`, `AD_SERVICES_CONFIG`, `android.ext.adservices`), `CURRENT_ACCOUNT_ACCESS`, and `aicore` bindings from the merged `AndroidManifest.xml`, verified at 0 trackers via `exodus-standalone`.
-- **Fast & Lean (~281 MiB APK):** Strips Google account/sync overhead and field trial bloat, disables unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`), disables grammatical gender translation variants, and filters Android resource and `.pak` packaging down to 46 core locales (`06-slim-locales.patch`), cutting ~70 MB off the stock build (~137 MiB compressed transfer size).
+- **Fast & Lean (PGO + Slimmed Binary):** Enables Profile-Guided Optimization (`chrome_pgo_phase = 2`) in `160.0.8195.60-r1` to optimize hot paths and shrink cold code, cutting `libchrome.so` by ~36.1 MB (15.6%, from 231.0 MB to 194.9 MB) for tighter memory footprint and better cache efficiency. Builds on the earlier subsystem and locale diet (`args.gn` disabling ARCore, Cardboard, OpenXR, VR, and Kerberos; `06-slim-locales.patch` disabling grammatical gender variants and trimming `.pak` bundles to 46 core locales, which previously brought the APK down from ~350 MB to ~281 MiB / ~137 MiB compressed).
 - **Native HTML Bookmark Import & Export:** Adds **Import bookmarks** and **Export bookmarks** directly to the Bookmark Manager overflow menu (`05-bookmarks-import-export.patch`), wiring Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) to Chromium's native `StablePortabilityDataImporter` and `bookmark_html_writer`.
 - **Configurable Disk & Adoptable SD Cache:** Adds a top-level **Caching** settings screen (`07-adoptable-cache.patch`) to offload HTTP and media cache writes onto adopted SD storage while keeping the `isolatedProcess` sandbox intact on internal `/data`, alongside a custom `--disk-cache-size` slider.
 - **Automated Supply-Chain & Endpoint Audit Gates:** Integrates a pre-build source endpoint gatekeeper (`tools/audit_endpoints.py`) and a post-build compiled APK X-ray gatekeeper (`tools/audit_apk.py`) directly into `build_gemnium.sh` to detect newly introduced background endpoints, native libraries, or DEX packages across upstream Chromium upgrades.
@@ -79,7 +81,7 @@ But the internet is a hostile place, and stripping out cloud reputation checks c
 The patchset is organized by functional area in `patches/` and applied in order during build:
 
 - `01-gpu-rendering.patch`: Resolves rendering glitches on Adreno GPUs by disabling ANGLE/Vulkan feature overrides.
-- `02-degoogle.patch`: Removes Google account sign-in and sync UI hooks (including null-safe guards around `SignInPreference` for M160's activityless sign-in flow, and dropping the obsolete `IdentityDiscController.java` override after upstream removed the class in M160), forces platform autofill, hides the dead Autofill with Google option and subpage entry, strips telemetry/privacy links and the `?` targeted help button (`ClearBrowsingDataFragment`) from settings (adapted around M160 `SettingsIaReorganization` entries), disables `kDbdPasswordRemovalOnAndroid` in `components/browsing_data/core/features.cc`, disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, password leak detection, and Gemini Live in Chrome (`glic-cic`) & DevTools AI code endpoints), and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
+- `02-degoogle.patch`: Removes Google account sign-in and sync UI hooks (including null-safe guards around `SignInPreference` for M160's activityless sign-in flow, and dropping the obsolete `IdentityDiscController.java` override after upstream removed the class in M160), forces platform autofill, hides the dead Autofill with Google option and subpage entry, strips telemetry/privacy links and the `?` targeted help button (`ClearBrowsingDataFragment`) from settings (adapted around M160 `SettingsIaReorganization` entries), disables `kDbdPasswordRemovalOnAndroid` in `components/browsing_data/core/features.cc`, disables background Google services and endpoints (Android Omaha scheduler/client, C++ `update_client` & `activity_reporter` `update.googleapis.com` endpoints, Gaia `/ListAccounts` cookie-jar polling, `NullAccountManagerDelegate` system account isolation, component updater, variations/Finch, network time sync, Safety Hub service, Safe Browsing, Google Private Prefetch Proxy, password leak detection, Gemini Live in Chrome (`glic-cic`), DevTools AI (`aida_client.h`: `kDoConversationUrl`, `kCompleteCodeUrl`, `kRegisterClientEventUrl`), and Gemini Enterprise (`geic_managed_tab.cc` redirector origin plus gutted `IsAllowedGeminiEnterpriseHost` and `IsAllowedGeminiEnterprisePreProductionHost` allowlists in `geic_url_allowlist.cc`)), and strips residual Google/Firebase/AdServices/AICore permissions, receivers, services, and queries from `AndroidManifest.xml` via `tools:node="remove"`.
 - `03-branding.patch`: Sets Gemnium package branding, widget titles, and adaptive launcher icon resources, and adds the attribution card and repository link to `AboutChromeSettings`.
 - `04-extensions-ui.patch`: Wires `ExtensionsToolbarCoordinator` into `ToolbarPhone`, lists installed extensions in the 3-dot menu, and anchors extension popups cleanly on mobile screens.
 - `05-bookmarks-import-export.patch`: Adds native HTML bookmark import and export to the Bookmark Manager menu via Android's Storage Access Framework (`ACTION_OPEN_DOCUMENT` and `ACTION_CREATE_DOCUMENT`), backed by Chromium's `StablePortabilityDataImporter` and `bookmark_html_writer`.
@@ -177,7 +179,7 @@ To prevent upstream Chromium milestone bumps (such as the `v159` -> `v160.0.8195
     python3 tools/audit_apk.py chromium/src/out/Release/apks/ChromePublic.apk --baseline apk_baseline.txt --update
     ```
 
-## Network Audit & Verification (`160.0.8195.35`)
+## Network Audit & Verification (`160.0.8195.60-r1`)
 
 Rather than relying on build flags alone, every Gemnium release is audited both statically and at the packet level:
 
@@ -204,14 +206,16 @@ sudo apt install -y tcpdump tshark network-manager adb
 ./tools/audit_gemnium.sh --redact
 ```
 
-### Verified `160.0.8195.35` Cold-Start & Live Navigation Result
+### Verified `160.0.8195.60-r1` Cold-Start, Live Navigation & Exodus Results
 
-Tested on a physical handset (a Xiaomi *Gauguin* running a customised LineageOS with microG, my daily driver) actively signed into microG (`160.0.8195.35`, 75s idle / 45s cold-start / 45s live navigation to `https://example.com`, automated via USB ADB):
+Static scan via `exodus-standalone` passed with **0 trackers**, **44 permissions**, and **2 AndroidX libraries** (`androidx.window.extensions`, `androidx.window.sidecar`). Compiled APK audit (`tools/audit_apk.py`) passed with **0 new native libraries** (3 `.so`), **0 new DEX packages** (380), and **0 new embedded URLs** (1,650).
+
+Live packet capture tested on the physical handset (`160.0.8195.60-r1`, 75s idle / 45s cold-start / 45s live navigation to `https://example.com`, automated via USB ADB):
 
 ```text
-=== GEMNIUM NETWORK AUDIT ===
-Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC]
-Windows: idle=75s, coldstart=45s, browse=45s ([https://example.com](https://example.com)) | Mode: ADB
+=== GEMNIUM NETWORK AUDIT (20261224-083520) ===
+Interface: wlan0 | Device IP: [REDACTED_IP] | Device MAC: [REDACTED_MAC]
+Windows: idle=75s, coldstart=45s, browse=45s (https://example.com) | Mode: ADB
 
 --- [0] GOOGLE / TELEMETRY DOMAIN CHECK (COLD START + LIVE NAVIGATION) ---
 PASS: Zero Google domains detected during Gemnium cold start or live navigation.
@@ -222,28 +226,29 @@ RESPONSE example.com -
 RESPONSE example.com 172.66.147.243,104.20.23.154
 
 --- [2] NEW DOMAINS SEEN ONLY DURING GEMNIUM COLD START ---
-adashx4ae.ut.taobao.com
-epdg.epc.mnc020.mcc234.pub.3gppnetwork.org
+api.whatsapp.net
+g.whatsapp.net
 staticcdn.duckduckgo.com
+[REDACTED_HOST]
 
 --- [3] NEW DOMAINS SEEN ONLY DURING LIVE NAVIGATION ---
 example.com
 
 --- [4] ALL DOMAINS IN IDLE BASELINE ---
-mtalk.google.com
+(NONE)
 
 --- [5] OUTBOUND IP:PORT ENDPOINTS (COLD START + LIVE NAVIGATION) ---
-<HOTSPOT_GW>,<REDACTED_IP> TCP/51720
+<HOTSPOT_GW>,[REDACTED_IP] TCP/1349
 <HOTSPOT_GW> TCP/53
-149.154.167.92 TCP/443
 172.66.147.243 TCP/443
-185.153.237.97 TCP/4500
-185.153.237.97 TCP/500
-47.89.80.61 TCP/443
+185.153.237.99 TCP/4500
+<PRIVATE_LAN_IP> TCP/443
 52.142.125.222 TCP/443
+57.144.63.32 TCP/443
+57.144.63.33 TCP/5222
 ```
 
-*(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's Azure-hosted static CDN fetching the default search engine favicon on a fresh cold-start profile, and `example.com` at `172.66.147.243:443` is the live navigation target. `mtalk.google.com` is microG's background push connection in the idle baseline, `epdg.epc.mnc020.mcc234.pub.3gppnetwork.org` (`185.153.237.97:500/4500`) is Android's carrier Wi-Fi Calling IPsec tunnel, and `adashx4ae.ut.taobao.com` (`47.89.80.61:443`) / `149.154.167.92:443` are background app sockets on the test handset.)*
+*(Note: `staticcdn.duckduckgo.com` at `52.142.125.222:443` is DuckDuckGo's static CDN fetching the default search engine favicon on cold start, `example.com` at `172.66.147.243:443` is the live navigation target, and `[REDACTED_HOST]` is a private self-hosted service (BitWarden) contacted by an installed extension. `api.whatsapp.net` / `g.whatsapp.net` (`57.144.63.32:443`, `57.144.63.33:5222`) are background WhatsApp traffic, `185.153.237.99:4500` is carrier Wi-Fi Calling IPsec NAT-T, and `<PRIVATE_LAN_IP>:443` is local RFC 1918 LAN traffic. The `<HOTSPOT_GW>,[REDACTED_IP] TCP/1349` line is a `tshark` formatting quirk quoting a late UDP/53 DNS response inside an ICMP Type 3 Code 3 Port Unreachable packet from the phone to ephemeral port `1349`.)*
 
 ## Roadmap / TODO
 
@@ -258,6 +263,7 @@ mtalk.google.com
 - <del>**APK Size Diet & Locale Pruning (`160.0.8195.35-r1`):** Disabled unused ARCore, Cardboard, OpenXR, VR, and Kerberos subsystems in `args.gn` (dropping `libarcore_sdk_c.so` and `libimpress_api_jni.so`) and added `06-slim-locales.patch` to disable grammatical gender translation variants and filter Android `.pak` and `aapt` resource packaging to 46 core locales, reducing the signed `arm64-v8a` APK from ~350 MB to 281 MiB (~137 MiB compressed).</del>
 - <del>**Configurable Disk & Adoptable SD Cache (`160.0.8195.35-r2`):** Added `07-adoptable-cache.patch` with a dedicated **Caching** settings page, custom disk cache size slider (`--disk-cache-size`), adopted SD card cache routing with background directory migration (preserving the `/data` `isolatedProcess` sandbox), and 16-language `.xtb` localization.</del>
 - <del>**Delete Browsing Data Cleanup (`160.0.8195.35-r3`):** Updated `02-degoogle.patch` to strip the `?` targeted help menu item (`menu_id_targeted_help`) from `ClearBrowsingDataFragment` and disable `kDbdPasswordRemovalOnAndroid` in `components/browsing_data/core/features.cc`.</del>
+- <del>**Christmas Release: PGO, AI/GE Purge & Audits (`160.0.8195.60-r1`):** Rebased onto `160.0.8195.60`, enabled Profile-Guided Optimization (`chrome_pgo_phase = 2`) for faster execution and a ~36.1 MB (15.6%) smaller `libchrome.so` (231.0 MB down to 194.9 MB), stripped remaining DevTools AI (`aida_client.h`) and Gemini Enterprise (`geic_managed_tab.cc`, `geic_url_allowlist.cc`) endpoints in `02-degoogle.patch`, refreshed `apk_baseline.txt`, and passed both `audit_gemnium.sh` (0 Google domains) and `exodus-standalone` (0 trackers).</del>
 - <del>**Upstream Milestone Cadence:** Track monthly Chromium stable tags (`160.0.8195.35+`) while keeping the Java/XML patchset small and declarative.</del>
 
 ## Credits & Acknowledgements
