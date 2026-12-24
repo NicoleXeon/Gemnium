@@ -1,8 +1,8 @@
 # Gemnium Compiled APK Security Baseline
 # Tracks native .so libraries, DEX package namespaces, and embedded URLs inside the built APK.
-LIB	lib/arm64-v8a/libchrome.so	e6d34538e8952b4c836827e39e2b0e63826891f8f6e552931f91f306adc66541	231017032
-LIB	lib/arm64-v8a/libchromium_android_linker.so	ee04797ca0e3e9f7ce6968eb43269a0d35a3f1c1cf950b363066d24a36182a06	15392
-LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	a320c89513148b6684da096ef913c055e9c25fbd476f26e9418494a608529509	4560
+LIB	lib/arm64-v8a/libchrome.so	2f4167b3c37d60536581a46a016acd429b710b3642cb8d8f49a0f68d4c2950e0	194906696
+LIB	lib/arm64-v8a/libchromium_android_linker.so	7e0093b13cddbb414017eec1f181a4a6c9340ec6d1a2ee6a07a25bc7506d0c92	15184
+LIB	lib/arm64-v8a/libcrashpad_handler_trampoline.so	6a553fd476ea9706359162e89aa9f1099e81f16e04bd2f9167aa88e90510377b	4560
 PKG	J
 PKG	android.accessibilityservice
 PKG	android.accounts
@@ -770,6 +770,8 @@ URL	http://www.firma.infocert.it/documentazione/manuali.php0
 URL	http://www.firma.infocert.it/documentazione/manuali.php0t
 URL	http://www.firmaprofesional.com/cps0
 URL	http://www.globaltrust.eu/certificate-policy.html0
+URL	http://www.google.com
+URL	http://www.google.com/
 URL	http://www.google.com/update2/response
 URL	http://www.gstatic.com/chrome/extensions/blocklist
 URL	http://www.gstatic.com/generate_204
@@ -1471,6 +1473,7 @@ URL	https://m.google.com/devicemanagement/data/api
 URL	https://m.so.com/index.php?ie=
 URL	https://m.so.com/s?ie=
 URL	https://m.sogou.com/web/
+URL	https://m.youtube.com
 URL	https://mail.google.com
 URL	https://malaysia.search.yahoo.com/favicon.ico
 URL	https://malaysia.search.yahoo.com/search
@@ -2001,6 +2004,7 @@ URL	https://www.tensorflow.org/lite/guide/ops_custom
 URL	https://www.tensorflow.org/lite/guide/ops_select
 URL	https://www.verisign.com/cps04000000Z
 URL	https://www.verisign.com/rpa
+URL	https://www.youtube.com
 URL	https://www.youtube.com/redirect?
 URL	https://www.youtube.com/watch?v=zXMuvna_X4c
 URL	https://xhr.spec.whatwg.org/

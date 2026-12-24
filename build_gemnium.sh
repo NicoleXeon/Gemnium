@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CHROMIUM_TAG="160.0.8195.60"
-GEMNIUM_REVISION=""
+GEMNIUM_REVISION="-r1"
 APK_ARCH="arm64-v8.2a"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
@@ -212,7 +212,7 @@ solutions = [
     "url": "https://chromium.googlesource.com/chromium/src.git",
     "managed": False,
     "custom_deps": {},
-    "custom_vars": {},
+    "custom_vars": { "checkout_pgo_profiles": True },
   },
 ]
 target_os = ["android"]
@@ -402,7 +402,7 @@ is_official_build = true
 dcheck_always_on = false
 symbol_level = 0
 blink_symbol_level = 0
-chrome_pgo_phase = 0
+chrome_pgo_phase = 2
 ffmpeg_branding = "Chrome"
 proprietary_codecs = true
 disable_fieldtrial_testing_config = true

@@ -1566,3 +1566,94 @@ index 3e2f8e877a..ac338b6807 100644
  }
  
  void VariationsService::SetRestrictMode(const std::string& restrict_mode) {
+diff --git a/chrome/browser/devtools/aida_client.h b/chrome/browser/devtools/aida_client.h
+index 852ce5a7e8..d23af64bc8 100644
+--- a/chrome/browser/devtools/aida_client.h
++++ b/chrome/browser/devtools/aida_client.h
+@@ -41,11 +41,11 @@ class AidaClient {
+   static ScopedOverride OverrideCountryForTesting(std::string country_code);
+ 
+   static constexpr std::string_view kDoConversationUrl =
+-      "https://aida.googleapis.com/v1/aida:doConversation";
++      "";
+   static constexpr std::string_view kCompleteCodeUrl =
+-      "https://aida.googleapis.com/v1/aida:completeCode";
++      "";
+   static constexpr std::string_view kRegisterClientEventUrl =
+-      "https://aida.googleapis.com/v1:registerClientEvent";
++      "";
+ 
+   struct Availability {
+     bool available = false;
+diff --git a/chrome/browser/glic/gemini_enterprise/geic_managed_tab.cc b/chrome/browser/glic/gemini_enterprise/geic_managed_tab.cc
+index 7ada695dfb..197b3203cd 100644
+--- a/chrome/browser/glic/gemini_enterprise/geic_managed_tab.cc
++++ b/chrome/browser/glic/gemini_enterprise/geic_managed_tab.cc
+@@ -42,7 +42,7 @@ namespace {
+ // separately. If GE introduces a new redirector origin or path, Chrome must
+ // be updated first. See README.md.
+ constexpr std::string_view kDefaultConnectorOAuthRedirectorOrigin =
+-    "https://vertexaisearch.cloud.google.com";
++    "";
+ 
+ // Returns true if `url` is on a Google Cloud Workforce Identity (BYOID)
+ // authentication portal origin (`https://auth.<domain>.google`, e.g.
+diff --git a/chrome/browser/glic/gemini_enterprise/geic_url_allowlist.cc b/chrome/browser/glic/gemini_enterprise/geic_url_allowlist.cc
+index 30785378cb..f56c49ff9f 100644
+--- a/chrome/browser/glic/gemini_enterprise/geic_url_allowlist.cc
++++ b/chrome/browser/glic/gemini_enterprise/geic_url_allowlist.cc
+@@ -170,50 +170,12 @@ bool MatchesPathPrefixOrSegment(std::string_view path,
+ 
+ }  // namespace
+ 
+-bool IsAllowedGeminiEnterpriseHost(const GURL& url) {
+-  // IMPORTANT: Consult Chrome Security / CrAISec before adding any new domains
+-  // or hostnames to this allowlist. Any origin allowed here can be set through
+-  // the `GeminiEnterpriseUrl` policy, run in the GEiC side panel and receive
+-  // Glic Mojo API access.
+-  static constexpr auto kAllowedHosts =
+-      base::MakeFixedFlatSet<std::string_view>({
+-          "business.gemini.google",
+-          "enterprise.gemini.cloud.google",
+-          "enterprise.gemini.cloud.google.com",
+-          "enterprise.gemini.google.com",
+-          "gemini.cloud.google",
+-          "vertexaisearch.cloud.google",
+-          "vertexaisearch.cloud.google.com",
+-          "vertexaisearch.gemini-us.google",
+-          // Gemini Enterprise for Googlers, so it can be set through policy
+-          // (e.g. for dogfood rollouts). Exact host only; other
+-          // `ucs-*.corp.google.com` hosts are pre-production.
+-          "ucs-widget.corp.google.com",
+-      });
+-  return kAllowedHosts.contains(url.host());
++bool IsAllowedGeminiEnterpriseHost(const GURL& /*url*/) {
++  return false;
+ }
+ 
+-bool IsAllowedGeminiEnterprisePreProductionHost(const GURL& url) {
+-  // IMPORTANT: Consult Chrome Security / CrAISec before adding or widening any
+-  // pattern. Each pattern is anchored to a Gemini Enterprise product prefix so
+-  // that other services on the same parent domain are not allowed.
+-  static constexpr HostPattern kPreProductionHostPatterns[] = {
+-      // e.g. business-staging.gemini.google
+-      {"business-", ".gemini.google"},
+-      // e.g. enterprise-autopush.gemini.google.com
+-      {"enterprise-", ".gemini.google.com"},
+-      // e.g. vertexaisearch-staging.gemini-us.google
+-      {"vertexaisearch-", ".gemini-us.google"},
+-      // e.g. ucs-widget-staging.corp.google.com,
+-      // ucs-app-autopush.corp.google.com
+-      {"ucs-", ".corp.google.com"},
+-      // e.g. ucs-widget-staging.corp.cloud.google
+-      {"ucs-", ".corp.cloud.google"},
+-  };
+-  return std::ranges::any_of(kPreProductionHostPatterns,
+-                             [host = url.host()](const HostPattern& pattern) {
+-                               return MatchesHostPattern(host, pattern);
+-                             });
++bool IsAllowedGeminiEnterprisePreProductionHost(const GURL& /*url*/) {
++  return false;
+ }
+ 
+ base::expected<WorkforceAuthPortalInfo, WorkforceAuthPortalUrlError>
