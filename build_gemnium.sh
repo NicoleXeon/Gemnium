@@ -2,7 +2,7 @@
 set -euo pipefail
 
 CHROMIUM_TAG="160.0.8195.60"
-GEMNIUM_REVISION="-r1"
+GEMNIUM_REVISION="-r2"
 APK_ARCH="arm64-v8.2a"
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 IMAGE_NAME="gemnium-builder:latest"
@@ -407,6 +407,7 @@ ffmpeg_branding = "Chrome"
 proprietary_codecs = true
 disable_fieldtrial_testing_config = true
 enable_reporting = false
+safe_browsing_mode = 2
 enable_arcore = false
 enable_cardboard = false
 enable_openxr = false

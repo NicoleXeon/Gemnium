@@ -1657,3 +1657,171 @@ index 30785378cb..f56c49ff9f 100644
  }
  
  base::expected<WorkforceAuthPortalInfo, WorkforceAuthPortalUrlError>
+
+diff --git a/chrome/browser/notifications/scheduler/internal/tips_client.cc b/chrome/browser/notifications/scheduler/internal/tips_client.cc
+index e30cf112dd..f4f58d4f00 100644
+--- a/chrome/browser/notifications/scheduler/internal/tips_client.cc
++++ b/chrome/browser/notifications/scheduler/internal/tips_client.cc
+@@ -25,25 +25,8 @@ TipsClient::~TipsClient() = default;
+ void TipsClient::BeforeShowNotification(
+     std::unique_ptr<NotificationData> notification_data,
+     NotificationDataCallback callback) {
+-#if BUILDFLAG(IS_ANDROID)
+-  // Check that there is a valid feature type for the tip.
+-  auto it = notification_data->custom_data.find(kTipsNotificationsFeatureType);
+-  if (it != notification_data->custom_data.end()) {
+-    std::string feature_type = it->second;
+-    int type_int;
+-    base::StringToInt(feature_type, &type_int);
+-    tips::TipsNotificationsFeatureType type =
+-        static_cast<tips::TipsNotificationsFeatureType>(type_int);
+-
+-    // Set a pref to mark that a notification for this feature type has shown.
+-    std::string pref = tips::GetFeatureTypePref(type);
+-    pref_service_->SetBoolean(pref, true);
+-
+-    stats::LogTipsNotificationFeatureTypeShown(type);
+-  }
+-#endif  // BUILDFLAG(IS_ANDROID)
+-
+-  std::move(callback).Run(std::move(notification_data));
++  // Gemnium: discard promotional notifications.
++  std::move(callback).Run(nullptr);
+ }
+ 
+ void TipsClient::OnShowNotification(
+@@ -55,26 +38,7 @@ void TipsClient::OnSchedulerInitialized(bool success,
+                                         std::set<std::string> guids) {}
+ 
+ void TipsClient::OnUserAction(const UserActionData& action_data) {
+-#if BUILDFLAG(IS_ANDROID)
+-  // Check that a valid feature type for tips notifications is requested.
+-  auto it = action_data.custom_data.find(kTipsNotificationsFeatureType);
+-  if (it != action_data.custom_data.end()) {
+-    std::string feature_type = it->second;
+-    int type_int;
+-    base::StringToInt(feature_type, &type_int);
+-    tips::TipsNotificationsFeatureType type =
+-        static_cast<tips::TipsNotificationsFeatureType>(type_int);
+-
+-    stats::LogTipsNotificationFeatureTypeAction(action_data.action_type, type);
+-
+-    // Early exit if the action is a dismissal.
+-    if (action_data.action_type == UserActionType::kDismiss) {
+-      return;
+-    }
+-
+-    tips_agent_->ShowTipsPromo(type);
+-  }
+-#endif  // BUILDFLAG(IS_ANDROID)
++  // Gemnium: promotional notification actions are disabled.
+ }
+ 
+ void TipsClient::GetThrottleConfig(
+diff --git a/chrome/browser/notifications/scheduler/tips_agent_android.cc b/chrome/browser/notifications/scheduler/tips_agent_android.cc
+index ebbf16a553..21388b808b 100644
+--- a/chrome/browser/notifications/scheduler/tips_agent_android.cc
++++ b/chrome/browser/notifications/scheduler/tips_agent_android.cc
+@@ -132,7 +132,7 @@ void ReplacePendingTipsNotification(
+   }
+ 
+   service->DeleteNotifications(notifications::SchedulerClientType::kTips);
+-  service->Schedule(std::move(params));
++  // Gemnium: never schedule promotional notifications.
+ }
+ 
+ }  // namespace
+@@ -350,12 +350,7 @@ void TipsAgentAndroid::OnBestTipChosen(
+ 
+ // static
+ bool TipsAgentAndroid::HasRemainingTips(Profile* profile) {
+-  if (!base::FeatureList::IsEnabled(chrome::android::kTipsSelfService)) {
+-    return true;
+-  }
+-  tips::TipsService* tips_service =
+-      tips::TipsServiceFactory::GetForProfile(profile);
+-  return !tips_service || tips_service->HasRemainingTips();
++  return false;
+ }
+ 
+ TipsAgentAndroid::TipsAgentAndroid() = default;
+@@ -364,8 +359,7 @@ TipsAgentAndroid::~TipsAgentAndroid() = default;
+ 
+ void TipsAgentAndroid::ShowTipsPromo(
+     tips::TipsNotificationsFeatureType feature_type) {
+-  JNIEnv* env = jni_zero::AttachCurrentThread();
+-  Java_TipsAgent_showTipsPromo(env, static_cast<int32_t>(feature_type));
++  // Gemnium: unsolicited feature promotions are disabled.
+ }
+ 
+ static void JNI_TipsSchedulerBridge_MaybeScheduleNotification(
+@@ -376,25 +370,17 @@ static void JNI_TipsSchedulerBridge_MaybeScheduleNotification(
+     return;
+   }
+ 
+-  // Check the cached pending notifications in the ClientOverview.
+-  notifications::NotificationScheduleService* service =
+-      NotificationScheduleServiceFactory::GetForKey(profile->GetProfileKey());
+-  service->GetClientOverview(
+-      notifications::SchedulerClientType::kTips,
+-      base::BindOnce(
+-          [](Profile* profile, std::map<std::string, float> custom_signals,
+-             notifications::NotificationScheduleService* service,
+-             notifications::ClientOverview overview) {
+-            TipsAgentAndroid::OnGetClientOverview(profile,
+-                                                  std::move(custom_signals),
+-                                                  service, std::move(overview));
+-          },
+-          profile, std::move(custom_signals), base::Unretained(service)));
++  auto* service = NotificationScheduleServiceFactory::GetForKey(
++      profile->GetProfileKey());
++  if (service) {
++    service->DeleteNotifications(
++        notifications::SchedulerClientType::kTips);
++  }
+ }
+ 
+ static bool JNI_TipsSchedulerBridge_HasRemainingTips(JNIEnv* env,
+                                                      Profile* profile) {
+-  return !profile || TipsAgentAndroid::HasRemainingTips(profile);
++  return false;
+ }
+ 
+ static void JNI_TipsSchedulerBridge_RemovePendingNotifications(
+diff --git a/components/segmentation_platform/public/features.cc b/components/segmentation_platform/public/features.cc
+index 091e6791d7..4ef9351b78 100644
+--- a/components/segmentation_platform/public/features.cc
++++ b/components/segmentation_platform/public/features.cc
+@@ -199,7 +199,7 @@ constexpr base::FeatureParam<int> kMaxDefaultBrowserMagicStackIosImpressions{
+     "max_default_browser_magic_stack_ios_impressions",
+     /*default_value=*/6};
+ 
+-BASE_FEATURE(kAndroidTipsNotifications, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kAndroidTipsNotifications, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kAndroidTipsNotificationsV2, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+
+diff --git a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
+index b10c41f857..6dee9d5858 100644
+--- a/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
++++ b/chrome/browser/privacy_guide/android/java/src/org/chromium/chrome/browser/privacy_guide/StepDisplayHandlerImpl.java
+@@ -8,7 +8,6 @@ import static org.chromium.chrome.browser.privacy_guide.PrivacyGuideUtils.canUpd
+ 
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.chrome.browser.profiles.Profile;
+-import org.chromium.chrome.browser.safe_browsing.SafeBrowsingState;
+ import org.chromium.components.browser_ui.site_settings.WebsitePreferenceBridge;
+ import org.chromium.components.content_settings.ContentSettingsType;
+ 
+@@ -28,8 +27,7 @@ class StepDisplayHandlerImpl implements StepDisplayHandler {
+ 
+     @Override
+     public boolean shouldDisplaySafeBrowsing() {
+-        return PrivacyGuideUtils.getSafeBrowsingState(mProfile)
+-                != SafeBrowsingState.NO_SAFE_BROWSING;
++        return false;
+     }
+ 
+     @Override
+
